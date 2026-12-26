@@ -139,7 +139,7 @@ def answer(question: str, role_id: int) -> dict:
     numbered = "\n\n".join(
         f"[{n}] {b['title']} (version {b['version']}, {b['status']}, {b['date']})\n{b['content']}"
         for n, b in enumerate(best, start=1))
-    text = _ask_llm(f"{RULES}\n\nDOCUMENTS:\n{numbered}\n\nQUESTION: {question}")
+    text = _ask_llm(f"{RULES}\n\nDOCUMENTS:\n{numbered}\n\nQUESTION: {question}\nWrite the answer in {'Arabic' if re.search('[\u0600-\u06FF]', question) else 'English'}, even if the documents are in another language.")
     if text is None:
         return _nothing(question, "llm_unavailable")
     if "NOT_FOUND" in text:
@@ -157,7 +157,7 @@ def answer(question: str, role_id: int) -> dict:
 
     conflict = text.upper().startswith("CONFLICT")
     if conflict:
-        text = text[len("CONFLICT"):].lstrip(" :.-\n")
+        text = text[len("CONFLICT"):].lstrip(" :.,-\n")
         warnings.append("documents_disagree")
     if any(u["ocr"] is not None and u["ocr"] < 60 for u in used):
         warnings.append("low_quality_scan")
