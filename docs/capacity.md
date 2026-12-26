@@ -1,10 +1,11 @@
 # Capacity sheet (measured on a development laptop)
-
-- Laptop CPU: TO FILL. RAM: TO FILL. GPU: not used by this backend.
-- Docker memory limit: 7.6 GiB
-- Memory after load test: API 45 MiB, database 22 MiB
-- Components: Python 3.12, FastAPI, PostgreSQL 17 with pgvector, Tesseract (ara, eng), Poppler
-- AI models and external APIs: none in the backend yet
-- Load test: 3 users, 120 requests, 0 errors, p50 38 ms, p95 46 ms
-  (keyword search, very small test dataset)
-- Database size: 8302 kB for 7 documents
+- CPU: 13th Gen Intel(R) Core(TM) i5-13420H. RAM: 16 GB. GPU: not used.
+- Components: Python 3.12, FastAPI, PostgreSQL 17 + pgvector, Tesseract (ara, eng), Poppler, CPU torch
+- Embeddings: BAAI/bge-m3 (1024), runs locally
+- LLM: Gemini through an external API (gemini-3.5-flash-lite, backup gemini-3.8-flash)
+- Database: 9230 kB, 120 documents, 118 chunks
+- Memory after load test: API 846 MiB, database 43 MiB (snapshot, not peak)
+- Load test: 3 users, 12 requests, 0 errors, p50 2.2 s, p95 5.9 s (small sample, free API limit)
+- Downloads on first install: AI model over 2 GB
+- Backup: database dump with scripts/backup.sh; source files backed up separately; restore not yet tested
+- Data note: passages the user may read are sent to Google. Synthetic data only.
