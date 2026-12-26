@@ -1,3 +1,4 @@
+from audit import log
 from fastapi import APIRouter, Depends, HTTPException
 
 from auth import current_user
@@ -26,6 +27,7 @@ def get_document(document_id: int, user=Depends(current_user)):
         row = conn.execute(
             ALLOWED + " AND d.id = %s", (user["role_id"], document_id)
         ).fetchone()
+        log(conn, user["username"], "open" if row else "open_refused", document_id)
     if row is None:
         # same answer for "forbidden" and "does not exist"
         raise HTTPException(404, "Document not found")

@@ -1,3 +1,4 @@
+from audit import log
 import re
 
 from fastapi import APIRouter, Depends
@@ -24,6 +25,7 @@ def ask(data: Question, user=Depends(current_user)):
             "WHERE p.role_id = %s AND c.content ILIKE ANY(%s) LIMIT 5",
             (user["role_id"], words),
         ).fetchall()
+        log(conn, user["username"], "ask", data.question)
     citations = [
         {"document_id": r[0], "title": r[1], "status": r[2], "page": r[3], "passage": r[4]}
         for r in rows

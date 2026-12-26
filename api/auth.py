@@ -1,3 +1,4 @@
+from audit import log
 import os
 from datetime import datetime, timedelta, timezone
 
@@ -26,6 +27,7 @@ def login(data: Login):
             "WHERE username = %s AND password_hash = crypt(%s, password_hash)",
             (data.username, data.password),
         ).fetchone()
+        log(conn, data.username, "login_ok" if row else "login_failed")
     if row is None:
         raise HTTPException(401, "Wrong username or password")
     expires = datetime.now(timezone.utc) + timedelta(hours=8)

@@ -38,3 +38,22 @@ CREATE TABLE IF NOT EXISTS chunks (
     page INT,
     content TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS audit_log (
+    id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    username TEXT,
+    action TEXT NOT NULL,
+    detail TEXT
+);
+ALTER TABLE chunks ADD COLUMN IF NOT EXISTS ocr_confidence REAL;
+
+CREATE TABLE IF NOT EXISTS approvals (
+    id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    document_id INT NOT NULL REFERENCES documents(id),
+    suggested_folder TEXT NOT NULL,
+    final_folder TEXT,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'overridden')),
+    decided_by TEXT,
+    decided_at TIMESTAMPTZ
+);

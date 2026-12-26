@@ -6,3 +6,6 @@ pyjwt
 
 pypdf
 python-docx
+
+pytesseract
+pdf2image

@@ -7,10 +7,25 @@ import psycopg
 from docx import Document
 from pypdf import PdfReader
 
+from ocr import ocr_page
+
+
+CONF = {}
+
 
 def read_pages(path):
+    CONF.clear()
     if path.suffix.lower() == ".pdf":
-        return [(n, p.extract_text() or "") for n, p in enumerate(PdfReader(path).pages, 1)]
+        pages = []
+        CONF.clear()
+        for n, p in enumerate(PdfReader(path).pages, 1):
+            text = p.extract_text() or ""
+            if not text.strip():
+                text, CONF[n] = ocr_page(path, n)
+                note = " LOW, check by hand" if CONF[n] < 60 else ""
+                print(f"OCR {path.name} page {n}: confidence {CONF[n]:.0f}{note}")
+            pages.append((n, text))
+        return pages
     doc = Document(path)  # note: text inside Word tables is not read yet
     return [(None, "\n".join(p.text for p in doc.paragraphs))]
 
@@ -57,6 +72,6 @@ with psycopg.connect(host="db", dbname="docofficer", user="postgres",
                 piece = content[i:i + 1000].strip()
                 if piece:
                     conn.execute(
-                        "INSERT INTO chunks (document_id, page, content) VALUES (%s, %s, %s)",
-                        (row[0], page, piece))
+                        "INSERT INTO chunks (document_id, page, content, ocr_confidence) VALUES (%s, %s, %s, %s)",
+                        (row[0], page, piece, CONF.get(page)))
         print("STORED", path.name)
