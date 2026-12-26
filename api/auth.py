@@ -1,0 +1,53 @@
+import os
+from datetime import datetime, timedelta, timezone
+
+import jwt
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pydantic import BaseModel
+
+from database import get_connection
+
+router = APIRouter()
+bearer = HTTPBearer()
+SECRET = os.environ["JWT_SECRET"]
+
+
+class Login(BaseModel):
+    username: str
+    password: str
+
+
+@router.post("/login")
+def login(data: Login):
+    with get_connection() as conn:
+        row = conn.execute(
+            "SELECT username FROM users "
+            "WHERE username = %s AND password_hash = crypt(%s, password_hash)",
+            (data.username, data.password),
+        ).fetchone()
+    if row is None:
+        raise HTTPException(401, "Wrong username or password")
+    expires = datetime.now(timezone.utc) + timedelta(hours=8)
+    token = jwt.encode({"sub": row[0], "exp": expires}, SECRET, algorithm="HS256")
+    return {"token": token}
+
+
+def current_user(creds: HTTPAuthorizationCredentials = Depends(bearer)):
+    try:
+        payload = jwt.decode(creds.credentials, SECRET, algorithms=["HS256"])
+    except jwt.InvalidTokenError:
+        raise HTTPException(401, "Invalid or expired token")
+    with get_connection() as conn:
+        row = conn.execute(
+            "SELECT id, username, role_id FROM users WHERE username = %s",
+            (payload["sub"],),
+        ).fetchone()
+    if row is None:
+        raise HTTPException(401, "Unknown user")
+    return {"id": row[0], "username": row[1], "role_id": row[2]}
+
+
+@router.get("/me")
+def me(user=Depends(current_user)):
+    return user
