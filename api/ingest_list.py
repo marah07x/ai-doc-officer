@@ -33,8 +33,11 @@ def read_pages(path, language, scanned):
         # PDF text in Arabic often has mixed-up word order. In our test OCR read it better.
         if language == "ar" or not text.strip():
             ocr_text, ocr_confidence = ocr_page(path, number)
-            if not text.strip() or arabic_letters(ocr_text) >= 0.55 * arabic_letters(text):
+            if not text.strip() or arabic_letters(ocr_text) >= 0.95 * arabic_letters(text):
                 text, confidence = ocr_text, ocr_confidence
+            else:
+                print(f"OCR lost text in {path.name} page {number}: keeping both")
+                text, confidence = ocr_text + "\n" + text, ocr_confidence
         if scanned:
             print(f"SCAN {path.name}: confidence {confidence or 0:.0f}{' LOW, check by hand' if (confidence or 0) < 60 else ''}")
         yield number, re.sub("[\u200e\u200f\u202a-\u202e\u2066-\u2069]", "", text), confidence
