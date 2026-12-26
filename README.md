@@ -6,9 +6,23 @@ Docker with Compose, Git, openssl. Internet is needed for the first build.
 ## Setup
     sh scripts/setup.sh
 API: http://localhost:8000 (interactive page: /docs)
-Test users: sami (staff), mona (manager). Password: DEMO_PASSWORD in .env
+Test users: sami (staff), mona (manager), fadi (finance), huda (hr). Password: DEMO_PASSWORD in .env
 
-## Add documents (PDF, DOCX)
+## AI key
+Create a free key at aistudio.google.com and put it in .env: GEMINI_API_KEY=...
+Then run `sh scripts/setup.sh` again. Never put .env in Git.
+
+## Load the practice documents
+Unzip cavt_practice_data into data/ (so that data/cavt_practice_data/documents_list.csv exists), then:
+
+    . ./.env
+    docker compose run --rm -e ADMIN_DB_PASSWORD="$POSTGRES_PASSWORD" \
+      -v "$PWD/data:/data:ro" api python ingest_list.py /data/cavt_practice_data
+
+The first run downloads the AI model (over 2 GB). Do NOT load these documents with ingest.py:
+it gives every file in a folder the same permissions, so restricted ones would leak.
+
+## Add other documents (PDF, DOCX)
     . ./.env
     docker compose run --rm -e ADMIN_DB_PASSWORD="$POSTGRES_PASSWORD" \
       -v "$PWD/data:/data:ro" api python ingest.py /data/shared shared manager,staff
@@ -16,7 +30,7 @@ Arguments: folder, source (shared or diwan), roles allowed to read.
 
 ## Endpoints
 POST /login, GET /me, GET /documents, GET /documents/{id}, POST /ask,
-GET /pending, POST /approvals, POST /approvals/{id}/decide
+GET /pending, GET /follow-up, POST /documents/{id}/suggest-folder, POST /approvals, POST /approvals/{id}/decide
 
 ## Security
 - Document queries are filtered by the user's role in the database query.
@@ -29,8 +43,9 @@ GET /pending, POST /approvals, POST /approvals/{id}/decide
 Covers the database only, not source files. Restore has not been tested.
 
 ## Limitations
-- /ask is keyword search; no AI model, cross-language search or version preference yet.
+- Documents added with ingest.py have status "unknown", so /ask does not use them.
+- The free Gemini plan allows about 15 questions a minute. Google may use free-plan data, so use made-up documents only.
 - OCR tested only on one clean, computer-made Arabic page.
 - Word tables are not read. A changed file with the same path is skipped.
-- Reply linking needs "Ref:" and "Reply to:" lines.
-- No filing recommender or third connector yet.
+- /pending needs "Ref:" and "Reply to:" lines.
+- No third connector yet.

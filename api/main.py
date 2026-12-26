@@ -11,6 +11,8 @@ from approvals import router as approvals_router
 app.include_router(approvals_router)
 from ask import router as ask_router
 app.include_router(ask_router)
+from use_cases import router as use_cases_router
+app.include_router(use_cases_router)
 from access import router as access_router
 app.include_router(access_router)
 

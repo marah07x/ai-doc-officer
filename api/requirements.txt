@@ -9,3 +9,6 @@ python-docx
 
 pytesseract
 pdf2image
+
+sentence-transformers
+google-genai

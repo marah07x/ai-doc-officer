@@ -57,3 +57,13 @@ CREATE TABLE IF NOT EXISTS approvals (
     decided_by TEXT,
     decided_at TIMESTAMPTZ
 );
+
+-- For the AI part. Safe to run again.
+ALTER TABLE chunks    ADD COLUMN IF NOT EXISTS embedding vector(1024);
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS family    TEXT;   -- the same for all versions of one document
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS ref       TEXT;   -- letter reference
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS reply_to  TEXT;   -- reference of the letter this one answers
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS direction TEXT;   -- incoming, outgoing or internal
+ALTER TABLE documents DROP CONSTRAINT IF EXISTS documents_status_check;
+ALTER TABLE documents ADD CONSTRAINT documents_status_check
+    CHECK (status IN ('draft', 'approved', 'superseded', 'issued', 'unknown'));  -- official letters are 'issued'

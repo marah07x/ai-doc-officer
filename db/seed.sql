@@ -1,12 +1,14 @@
 INSERT INTO roles (name) VALUES 
 ('manager'),
-('staff')
+('staff'),
+('finance'),
+('hr')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO users (username, email, password_hash, role_id)
 SELECT  u.name, u.name || '@example.com', crypt(:'demo_password', gen_salt('bf')), r.id
 
-FROM (VALUES ('mona','manager'), ('sami','staff')) AS u(name, role)
+FROM (VALUES ('mona','manager'), ('sami','staff'), ('fadi','finance'), ('huda','hr')) AS u(name, role)
 JOIN roles r ON u.role = r.name
 ON CONFLICT DO NOTHING;
 

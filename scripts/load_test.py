@@ -6,7 +6,10 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 URL = "http://localhost:8000"
-QUESTIONS = ["leave requests", "طلب الإجازة", "send the report", "meeting date"]
+# The free Gemini plan allows about 15 questions a minute, so 3 users x 4 = 12
+REQUESTS = int(os.environ.get("REQUESTS", "4"))
+QUESTIONS = ["How many days of annual leave do I get?", "كم عرض سعر أحتاج لشراء المعدات؟",
+             "What was agreed with Partner X?", "When do the engineering workshops close?"]
 
 
 def post(path, body, token=None):
@@ -21,10 +24,12 @@ def post(path, body, token=None):
 def user(name):
     token = post("/login", {"username": name, "password": os.environ["DEMO_PASSWORD"]})["token"]
     times, errors = [], 0
-    for i in range(40):
+    for i in range(REQUESTS):
         start = time.perf_counter()
         try:
-            post("/ask", {"question": QUESTIONS[i % len(QUESTIONS)]}, token)
+            reply = post("/ask", {"question": QUESTIONS[i % len(QUESTIONS)]}, token)
+            if "llm_unavailable" in reply["warnings"]:
+                raise RuntimeError("no answer from the LLM")
             times.append((time.perf_counter() - start) * 1000)
         except Exception:
             errors += 1

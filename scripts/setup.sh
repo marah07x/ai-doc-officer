@@ -7,6 +7,7 @@ touch .env
 for name in POSTGRES_PASSWORD APP_DB_PASSWORD JWT_SECRET DEMO_PASSWORD; do
   grep -q "^$name=" .env || echo "$name=$(openssl rand -hex 32)" >> .env
 done
+grep -q "^GEMINI_API_KEY=" .env || echo "GEMINI_API_KEY=" >> .env
 . ./.env
 
 docker compose up -d --wait db
@@ -22,3 +23,4 @@ sql -v demo_password="$DEMO_PASSWORD" < db/seed.sql
 
 docker compose up -d --build api
 echo "Ready. The demo password is in .env (DEMO_PASSWORD)."
+[ -n "$GEMINI_API_KEY" ] || echo "IMPORTANT: put your Gemini key in .env (GEMINI_API_KEY), then run this again."
