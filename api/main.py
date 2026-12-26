@@ -5,6 +5,8 @@ from database import get_connection
 
 app = FastAPI()               
 app.include_router(router)     
+from access import router as access_router
+app.include_router(access_router)
 
 
 @app.get("/health")
