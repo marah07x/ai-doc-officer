@@ -5,6 +5,8 @@ from database import get_connection
 
 app = FastAPI()               
 app.include_router(router)     
+from replies import router as replies_router
+app.include_router(replies_router)
 from approvals import router as approvals_router
 app.include_router(approvals_router)
 from ask import router as ask_router
