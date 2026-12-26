@@ -31,3 +31,10 @@ CREATE TABLE IF NOT EXISTS document_permissions (
     role_id INT REFERENCES roles(id),
     PRIMARY KEY (document_id, role_id)
 );
+
+CREATE TABLE IF NOT EXISTS chunks (
+    id SERIAL PRIMARY KEY,
+    document_id INT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+    page INT,
+    content TEXT NOT NULL
+);
