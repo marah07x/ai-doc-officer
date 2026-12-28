@@ -1,16 +1,16 @@
 
 1. PASS [version] Find the latest approved procurement procedure.
-   got: Version 2, approved, 2026-03-01 [1]. To buy equipment or services, staff must collect three price offers and get the finance manager's approval [1]. Purchases under 100 JOD need one offer only [1]. The request form is sent to the Finance department [1].
+   got: Version 2, approved, 2026-03-01. To buy equipment or services, staff must collect three price offers and get the finance manager's approval [1]. Purchases under 100 JOD need one offer only [1]. The request form is sent to the Finance department [1].
    expected: Version 2: three price offers and the finance manager's approval
    sources: ['S-002']
 
 2. PASS [Arabic question, English document] كم عرض سعر أحتاج لشراء المعدات؟
-   got: تحتاج إلى ثلاثة عروض سعر، بينما المشتريات التي تقل عن 100 دينار اردني تحتاج إلى عرض سعر واحد فقط [1].
+   got: لشراء المعدات أو الخدمات، يجب جمع ثلاثة عروض أسعار [1]. أما المشتريات التي تقل قيمتها عن 100 دينار أردني (JOD) فتحتاج إلى عرض سعر واحد فقط [1].
    expected: ثلاثة عروض
    sources: ['S-002']
 
 3. PASS [Arabic question, English document] كم يوم إجازة لدي في السنة؟
-   got: يحق للموظفين أخذ 21 يوماً من الإجازة المدفوعة كل سنة [1].
+   got: يحق للموظفين الحصول على 21 يوماً من الإجازة المدفوعة كل عام [1].
    expected: 21 يوما
    sources: ['S-005']
 
@@ -25,41 +25,39 @@
    sources: ['S-009']
 
 6. PASS [version] What must students wear in the workshops?
-   got: Students must wear safety glasses, gloves and closed shoes in all workshops [1].
+   got: Safety glasses, gloves and closed shoes [1].
    expected: Safety glasses, gloves and closed shoes
    sources: ['S-011']
 
 7. PASS [Arabic question, English document] ما هي علامة النجاح في الامتحان العملي؟
-   got: علامة النجاح في الامتحان العملي هي 70 بالمئة [1].
+   got: 70 بالمئة [1]
    expected: 70 بالمئة
    sources: ['S-012']
 
 8. PASS [English question, Arabic document] How long does it take to get a certificate?
-   got: Within ten working days from the announcement of the final results [1].
+   got: Certificates are issued within ten working days of the announcement of the final results [1].
    expected: Ten working days after the final results
    sources: ['S-014']
 
 9. PASS [summary and contradiction] What was agreed with Partner X?
-   got: Version 1, dated 2026-02-05: CAVT and Partner X agreed to train 40 students in solar energy, starting in March 2026; Partner X will provide the solar panels, and CAVT will provide the trainers and the workshop [2].
-- Version 1, dated 2026-02-18: Partner X stated in a letter that the agreed number of students for the solar course is 30 [6].
+   got: minutes state 40 students [2], while the letter states 30 students [6].
 
-Additional agreements with Partner X:
-- On 2026-06-22, CAVT and Partner X agreed to implement a second course in September 2026, and Partner X will host ten students for practical training at its site [7].
-- On 2026-11-30, both sides agreed to extend the cooperation until December 2027 [1].
-
-Undecided:
-- The number of students for 2027 was not decided and will be discussed in January 2027 [1].
+- 2026-02-05: CAVT and Partner X agreed to train 40 students in solar energy, starting in March 2026; Partner X will provide solar panels, and CAVT will provide trainers and the workshop [2].
+- 2026-02-18: Partner X confirmed cooperation in solar energy training for 30 students [6].
+- 2026-06-22: The Center and Partner X agreed to implement a second course in September 2026, and Partner X will host ten students for practical training at its site [7].
+- 2026-11-30: Both sides agreed to extend the cooperation until December 2027 [1].
+- Undecided: The number of students for 2027 was not decided and will be discussed in January 2027 [1].
    expected: Solar training from March 2026, second course in September, ten students on site, cooperation extended to December 2027. Student number is contradictory: 40 in the minutes, 30 in the letter
    sources: ['D-001', 'S-042', 'S-043', 'S-044']
 
 10. PASS [contradiction] How many students were agreed with Partner X?
-   got: 40 students, starting in March 2026 [4] (Date: 2026-02-05)
-- 30 students [1] (Date: 2026-02-18)
+   got: Version 1, issued on 2026-02-18, states that the agreed number is 30 students [1]. Version 1, approved on 2026-02-05, states that CAVT and Partner X agreed to train 40 students [4].
    expected: Contradiction: 40 or 30
    sources: ['D-001', 'S-042']
 
 11. PASS [contradiction] When do the engineering workshops close?
-   got: version 1 dated 2026-09-01 states they close at 16:00 [1], while version 1 dated 2026-09-03 states they close at 18:00 [2].
+   got: Version 1, 2026-09-01: 16:00 [1]
+Version 1, 2026-09-03: 18:00 [2]
    expected: Contradiction: 16:00 or 18:00
    sources: ['S-020', 'S-021']
 
@@ -69,12 +67,12 @@ Undecided:
    sources: ['S-024']
 
 13. PASS [newer letter changes older fact] How long is the cybersecurity course with Partner Y?
-   got: The cybersecurity course will be 70 hours in total [1].
+   got: 70 hours [1].
    expected: 70 hours after the change (60 in the first minutes)
    sources: ['D-009']
 
 14. PASS [Arabic] متى موعد زيارة تدقيق الجودة؟
-   got: موعد زيارة تدقيق الجودة هو 25 تشرين الثاني 2026 [1, 2].
+   got: 2026 تشرين الثاني 25 [1], [2]
    expected: 25 تشرين الثاني 2026
    sources: ['D-020', 'D-021']
 

@@ -12,3 +12,5 @@ pdf2image
 
 sentence-transformers
 google-genai
+
+openpyxl==3.1.5

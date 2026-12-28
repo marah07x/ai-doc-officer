@@ -49,3 +49,10 @@ Covers the database only, not source files. Restore has not been tested.
 - Word tables are not read. A changed file with the same path is skipped.
 - /pending needs "Ref:" and "Reply to:" lines.
 - No third connector yet.
+
+## Training documents (Excel plans, skills booklet)
+Put the files in data/training, then:
+
+    . ./.env
+    docker compose run --rm -e ADMIN_DB_PASSWORD="$POSTGRES_PASSWORD" \
+      -v "$PWD/data:/data:ro" api python load_training.py /data/training --status approved --roles manager,staff
