@@ -56,3 +56,13 @@ Put the files in data/training, then:
     . ./.env
     docker compose run --rm -e ADMIN_DB_PASSWORD="$POSTGRES_PASSWORD" \
       -v "$PWD/data:/data:ro" api python load_training.py /data/training --status approved --roles manager,staff
+
+## Tests
+They use a separate database (docofficer_test) and fake the two AI models.
+
+    . ./.env
+    docker compose run --rm --build -e ADMIN_DB_PASSWORD="$POSTGRES_PASSWORD" -e HOME=/tmp \
+      -v "$PWD:/work:ro" -w /work api sh -c \
+      "pip install --user -q -r requirements-dev.txt && python -m pytest -q -p no:cacheprovider tests"
+
+Library versions are pinned in api/requirements.txt and api/constraints.txt.

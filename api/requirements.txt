@@ -1,16 +1,12 @@
-fastapi
-uvicorn[standard]
-psycopg[binary]
-psycopg[binary]
-pyjwt
-
-pypdf
-python-docx
-
-pytesseract
-pdf2image
-
-sentence-transformers
-google-genai
-
+# Direct dependencies. constraints.txt pins these and everything they pull in.
+fastapi==0.169.0
+uvicorn[standard]==0.58.0
+psycopg[binary]==3.3.11
+pyjwt==2.15.1
+pypdf==7.4.2
+python-docx==1.2.0
 openpyxl==3.1.5
+pytesseract==0.3.13
+pdf2image==1.17.1
+sentence-transformers==6.3.0
+google-genai==3.12.0
