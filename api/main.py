@@ -3,7 +3,10 @@ from fastapi import FastAPI
 from auth import router
 from database import get_connection
 
-app = FastAPI()               
+from history import router as history_router
+
+app = FastAPI()
+app.include_router(history_router)               
 app.include_router(router)     
 from replies import router as replies_router
 app.include_router(replies_router)

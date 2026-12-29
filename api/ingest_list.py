@@ -68,6 +68,20 @@ def store(conn, folder, d):
                              (row[0], page, piece, confidence))
 
 
+def retire_removed(conn, folder, documents):
+    """A file taken off the list stops being searchable. Its record stays for the history."""
+    listed = [str(folder / d["file"]) for d in documents]
+    gone = conn.execute(
+        "SELECT id, title FROM documents WHERE starts_with(file_path, %s) AND NOT (file_path = ANY(%s)) "
+        "AND id IN (SELECT document_id FROM document_permissions)",
+        (str(folder / "documents") + "/", listed)).fetchall()
+    for doc_id, title in gone:
+        conn.execute("DELETE FROM chunks WHERE document_id = %s", (doc_id,))
+        conn.execute("DELETE FROM document_permissions WHERE document_id = %s", (doc_id,))
+        conn.execute("UPDATE documents SET status = 'superseded' WHERE id = %s", (doc_id,))
+        print("REMOVED", title)
+
+
 def main(folder):
     with open(folder / "documents_list.csv", encoding="utf-8-sig") as f:
         documents = list(csv.DictReader(f))
@@ -79,6 +93,7 @@ def main(folder):
     with psycopg.connect(host="db", dbname="docofficer", user="postgres", password=os.environ["ADMIN_DB_PASSWORD"]) as conn:
         for d in documents:
             store(conn, folder, d)
+        retire_removed(conn, folder, documents)
         conn.commit()
         print(f"Stored {len(documents)} documents. Now making the embeddings...")
         print(f"Done. {embed_new_chunks(conn)} new embeddings.")

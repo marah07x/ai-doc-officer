@@ -24,8 +24,8 @@ def suggest(document_id: int, user=Depends(current_user)):
         return {"suggestion": None, "approval_id": None, "warnings": [problem]}
     with get_connection() as conn:
         approval = conn.execute(
-            "INSERT INTO approvals (document_id, suggested_folder) VALUES (%s, %s) RETURNING id",
-            (document_id, suggestion["folder"])).fetchone()
+            "INSERT INTO approvals (document_id, suggested_folder, requested_by) VALUES (%s, %s, %s) RETURNING id",
+            (document_id, suggestion["folder"], user["username"])).fetchone()
         log(conn, user["username"], "suggest", approval[0])
     return {"suggestion": suggestion, "approval_id": approval[0], "status": "pending", "warnings": []}
 

@@ -1,4 +1,4 @@
-import csv, json, os, subprocess, time, urllib.request
+import csv, json, os, subprocess, sys, time, urllib.request
 from pathlib import Path
 
 URL = "http://localhost:8000"
@@ -16,17 +16,22 @@ def post(path, body, token=None):
 
 rows = subprocess.check_output(["docker", "compose", "exec", "-T", "db", "psql", "-U", "postgres",
                                 "-d", "docofficer", "-tAc", "SELECT id, file_path FROM documents"], text=True)
-names = {int(i): Path(p).stem for i, p in (r.split("|", 1) for r in rows.split("\n") if r)}
+names = {int(i): p.split("/")[1] if p.startswith("cavt/") else Path(p).stem for i, p in (r.split("|", 1) for r in rows.split("\n") if r)}
 tokens = {role: post("/login", {"username": u, "password": os.environ["DEMO_PASSWORD"]})["token"]
           for role, u in USERS.items()}
 
-with open("data/cavt_practice_data/for_testing/test_questions.csv", encoding="utf-8-sig") as f:
+path = sys.argv[1] if len(sys.argv) > 1 else "data/cavt_practice_data/for_testing/test_questions_40.csv"
+with open(path, encoding="utf-8-sig") as f:
     questions = list(csv.DictReader(f))
 
 passed = 0
 for q in questions:
     wanted = {x for x in q["correct_document"].split("; ") if x}
     r = post("/ask", {"question": q["question"]}, tokens[q["user_role"]])
+    if r.get("conversation_id"):  # test questions must not fill the users' chat history
+        urllib.request.urlopen(urllib.request.Request(
+            f"{URL}/conversations/{r['conversation_id']}", method="DELETE",
+            headers={"Authorization": "Bearer " + tokens[q["user_role"]]}), timeout=30).close()
     got = {names[c["document_id"]] for c in r["citations"]}
     if "llm_unavailable" in r["warnings"]:
         check = "ERROR"

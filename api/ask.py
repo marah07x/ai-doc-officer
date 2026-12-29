@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
+import history
 import jana_ai
 from audit import log
 from auth import current_user
@@ -12,10 +13,18 @@ jana_ai.warm_up()
 
 class Question(BaseModel):
     question: str = Field(max_length=1000)
+    conversation_id: int | None = None
 
 
 @router.post("/ask")
 def ask(data: Question, user=Depends(current_user)):
     with get_connection() as conn:
+        if data.conversation_id is not None:
+            history.owned(conn, data.conversation_id, user)  # refuse before asking the AI
         log(conn, user["username"], "ask", data.question)
-    return jana_ai.answer(data.question, user["role_id"])
+    reply = jana_ai.answer(data.question, user["role_id"])
+    conversation_id = data.conversation_id
+    if "llm_unavailable" not in reply["warnings"]:
+        with get_connection() as conn:
+            conversation_id = history.save(conn, user, conversation_id, data.question, reply)
+    return {**reply, "conversation_id": conversation_id}

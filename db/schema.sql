@@ -67,3 +67,30 @@ ALTER TABLE documents ADD COLUMN IF NOT EXISTS direction TEXT;   -- incoming, ou
 ALTER TABLE documents DROP CONSTRAINT IF EXISTS documents_status_check;
 ALTER TABLE documents ADD CONSTRAINT documents_status_check
     CHECK (status IN ('draft', 'approved', 'superseded', 'issued', 'unknown'));  -- official letters are 'issued'
+
+-- chat history, approval requests and original files
+CREATE TABLE IF NOT EXISTS conversations (
+    id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS messages (
+    id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    conversation_id INT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+    question TEXT NOT NULL,
+    reply JSONB NOT NULL,
+    asked_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+ALTER TABLE approvals ADD COLUMN IF NOT EXISTS requested_by TEXT;
+ALTER TABLE approvals ADD COLUMN IF NOT EXISTS requested_at TIMESTAMPTZ DEFAULT now();
+ALTER TABLE approvals ADD COLUMN IF NOT EXISTS reason TEXT;
+ALTER TABLE approvals DROP CONSTRAINT IF EXISTS approvals_status_check;
+ALTER TABLE approvals ADD CONSTRAINT approvals_status_check
+    CHECK (status IN ('pending', 'approved', 'overridden', 'rejected'));
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS version_label TEXT;
+CREATE TABLE IF NOT EXISTS cavt_sources (
+    document_id INT PRIMARY KEY REFERENCES documents(id) ON DELETE CASCADE, file_path TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS training_sources (
+    document_id INT PRIMARY KEY REFERENCES documents(id) ON DELETE CASCADE,
+    file_name TEXT NOT NULL, sha256 TEXT NOT NULL, warnings TEXT NOT NULL);

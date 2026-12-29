@@ -1,0 +1,156 @@
+"""Chat history, pending approvals and original files. Users only reach what their role may see."""
+import os
+import re
+from hashlib import sha256
+from pathlib import Path
+
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import FileResponse
+from psycopg.types.json import Jsonb
+
+from audit import log
+from auth import current_user
+from database import get_connection
+
+router = APIRouter()
+DATA = Path(os.environ.get("DATA_DIR", "/data"))
+NOT_FOUND = "Conversation not found"
+
+
+def utc(moment):
+    return moment.strftime("%Y-%m-%dT%H:%M:%SZ") if moment else None
+
+
+def permitted(conn, role_id):
+    rows = conn.execute("SELECT document_id FROM document_permissions WHERE role_id = %s", (role_id,))
+    return {r[0] for r in rows}
+
+
+def visible(reply, allowed):
+    """The whole reply is hidden if any document behind it is no longer allowed."""
+    used = reply.get("citations", []) + reply.get("other_versions", [])
+    return all(item["document_id"] in allowed for item in used)
+
+
+def owned(conn, conversation_id, user):
+    row = conn.execute("SELECT title FROM conversations WHERE id = %s AND user_id = %s",
+                       (conversation_id, user["id"])).fetchone()
+    if row is None:
+        raise HTTPException(404, NOT_FOUND)
+    return row[0]
+
+
+def save(conn, user, conversation_id, question, reply):
+    if conversation_id is None:
+        conversation_id = conn.execute(
+            "INSERT INTO conversations (user_id, title) VALUES (%s, %s) RETURNING id",
+            (user["id"], question)).fetchone()[0]
+    else:
+        owned(conn, conversation_id, user)
+        conn.execute("UPDATE conversations SET updated_at = now() WHERE id = %s", (conversation_id,))
+    conn.execute("INSERT INTO messages (conversation_id, question, reply) VALUES (%s, %s, %s)",
+                 (conversation_id, question, Jsonb(reply)))
+    return conversation_id
+
+
+@router.get("/conversations")
+def conversations(user=Depends(current_user)):
+    with get_connection() as conn:
+        rows = conn.execute(
+            "SELECT id, title, updated_at AT TIME ZONE 'UTC' FROM conversations WHERE user_id = %s "
+            "ORDER BY updated_at DESC LIMIT 50", (user["id"],)).fetchall()
+    return [{"id": i, "title": t, "updated_at": utc(at)} for i, t, at in rows]
+
+
+def fold(text):
+    """Arabic search: one form of alef, no vowel marks. Keeps the text searchable in English too."""
+    text = re.sub("[\u064B-\u0652\u0670\u0640]", "", text)
+    return re.sub("[\u0622\u0623\u0625]", "\u0627", text).lower()
+
+
+@router.get("/conversations/search")  # must stay above /conversations/{conversation_id}
+def search(q: str = "", user=Depends(current_user)):
+    wanted = fold(q.strip())
+    if not wanted:
+        return []
+    with get_connection() as conn:
+        allowed = permitted(conn, user["role_id"])
+        rows = conn.execute(
+            "SELECT c.id, c.title, c.updated_at AT TIME ZONE 'UTC', m.question, m.reply "
+            "FROM conversations c JOIN messages m ON m.conversation_id = c.id "
+            "WHERE c.user_id = %s ORDER BY c.updated_at DESC, c.id, m.id", (user["id"],)).fetchall()
+    found = {}
+    for i, title, at, question, reply in rows:
+        texts = [question] + ([reply["answer"]] if visible(reply, allowed) else [])
+        for text in texts:
+            plain = " ".join(text.split())
+            position = fold(plain).find(wanted)
+            if position >= 0 and i not in found:
+                start = max(position - 40, 0)
+                found[i] = {"id": i, "title": title, "updated_at": utc(at),
+                            "snippet": "..." + plain[start:position + len(wanted) + 40] + "..."}
+    return list(found.values())[:50]
+
+
+@router.get("/conversations/{conversation_id}")
+def conversation(conversation_id: int, user=Depends(current_user)):
+    with get_connection() as conn:
+        title = owned(conn, conversation_id, user)
+        allowed = permitted(conn, user["role_id"])
+        rows = conn.execute(
+            "SELECT question, asked_at AT TIME ZONE 'UTC', reply FROM messages "
+            "WHERE conversation_id = %s ORDER BY id", (conversation_id,)).fetchall()
+    return {"id": conversation_id, "title": title,
+            "messages": [{"question": q, "asked_at": utc(at), "reply": r if visible(r, allowed) else None}
+                         for q, at, r in rows]}
+
+
+@router.delete("/conversations/{conversation_id}")
+def delete(conversation_id: int, user=Depends(current_user)):
+    with get_connection() as conn:
+        owned(conn, conversation_id, user)
+        conn.execute("DELETE FROM conversations WHERE id = %s", (conversation_id,))  # messages cascade
+        log(conn, user["username"], "conversation_deleted", conversation_id)
+    return {"status": "deleted"}
+
+
+@router.get("/approvals")
+def pending_approvals(user=Depends(current_user)):
+    with get_connection() as conn:
+        if not conn.execute("SELECT 1 FROM roles WHERE id = %s AND name = 'manager'",
+                            (user["role_id"],)).fetchone():
+            raise HTTPException(403, "Only managers can see pending approvals")
+        rows = conn.execute(
+            "SELECT a.id, d.id, d.title, a.suggested_folder, a.requested_by, a.requested_at AT TIME ZONE 'UTC' "
+            "FROM approvals a JOIN documents d ON d.id = a.document_id "
+            "JOIN document_permissions p ON p.document_id = d.id AND p.role_id = %s "
+            "WHERE a.status = 'pending' ORDER BY a.id", (user["role_id"],)).fetchall()
+    return [{"approval_id": a, "document_id": d, "title": t, "folder": f, "status": "pending",
+             "requested_by": who, "requested_at": utc(at)} for a, d, t, f, who, at in rows]
+
+
+def original(conn, document_id):
+    """Where the file is. The path always comes from our own records, never from the request."""
+    row = conn.execute(
+        "SELECT d.file_path, c.file_path, t.file_name, t.sha256 FROM documents d "
+        "LEFT JOIN cavt_sources c ON c.document_id = d.id "
+        "LEFT JOIN training_sources t ON t.document_id = d.id WHERE d.id = %s", (document_id,)).fetchone()
+    stored, cavt, training, digest = row
+    path = Path(cavt or (DATA / "training" / training if training else stored)).resolve()
+    if not path.is_relative_to(DATA.resolve()) or not path.is_file():
+        return None
+    if training and sha256(path.read_bytes()).hexdigest() != digest:
+        return None  # the file on disk is a newer version than this record
+    return path
+
+
+@router.get("/documents/{document_id}/file")
+def document_file(document_id: int, user=Depends(current_user)):
+    with get_connection() as conn:
+        path = None
+        if document_id in permitted(conn, user["role_id"]):
+            path = original(conn, document_id)
+        log(conn, user["username"], "file_opened" if path else "file_refused", document_id)
+    if path is None:
+        raise HTTPException(404, "Document not found")
+    return FileResponse(path, filename=path.name)

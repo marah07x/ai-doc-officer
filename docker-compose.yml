@@ -21,6 +21,7 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     volumes:
       - models:/models
+      - ./data:/data:ro
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:

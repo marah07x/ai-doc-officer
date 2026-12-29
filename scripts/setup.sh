@@ -18,6 +18,7 @@ sql < db/schema.sql
 if [ -z "$(sql -tAc "SELECT 1 FROM pg_roles WHERE rolname = 'app_user'")" ]; then
   sql -v app_password="$APP_DB_PASSWORD" < db/app_user.sql
 fi
+grep '^GRANT' db/app_user.sql | sql
 echo "ALTER ROLE app_user PASSWORD :'p';" | sql -v p="$APP_DB_PASSWORD"
 sql -v demo_password="$DEMO_PASSWORD" < db/seed.sql
 
