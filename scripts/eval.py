@@ -38,7 +38,7 @@ for q in questions:
     elif not wanted:
         check = "PASS" if not r["found"] else "FAIL"
     else:
-        ok = wanted <= got and (q["what_it_tests"] != "contradiction" or r["conflict"])
+        ok = wanted <= got and ("contradiction" not in q["what_it_tests"] or r["conflict"])
         check = "PASS" if ok else "CHECK"
     passed += check == "PASS"
     print(f"\n{q['number']}. {check} [{q['what_it_tests']}] {q['question']}\n   got: {r['answer']}\n"
