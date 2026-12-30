@@ -18,11 +18,12 @@ class Question(BaseModel):
 
 @router.post("/ask")
 def ask(data: Question, user=Depends(current_user)):
+    earlier = []
     with get_connection() as conn:
         if data.conversation_id is not None:
-            history.owned(conn, data.conversation_id, user)  # refuse before asking the AI
+            earlier = history.recent(conn, data.conversation_id, user)  # refuses before asking the AI
         log(conn, user["username"], "ask", data.question)
-    reply = jana_ai.answer(data.question, user["role_id"])
+    reply = jana_ai.answer(data.question, user["role_id"], earlier)
     conversation_id = data.conversation_id
     if "llm_unavailable" not in reply["warnings"]:
         with get_connection() as conn:

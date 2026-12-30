@@ -40,6 +40,15 @@ def owned(conn, conversation_id, user):
     return row[0]
 
 
+def recent(conn, conversation_id, user, limit=3):
+    """The last turns, oldest first, leaving out any the user may no longer see."""
+    owned(conn, conversation_id, user)
+    allowed = permitted(conn, user["role_id"])
+    rows = conn.execute("SELECT question, reply FROM messages WHERE conversation_id = %s "
+                        "ORDER BY id DESC LIMIT %s", (conversation_id, limit)).fetchall()
+    return [(q, r["answer"][:500]) for q, r in reversed(rows) if visible(r, allowed)]
+
+
 def save(conn, user, conversation_id, question, reply):
     if conversation_id is None:
         conversation_id = conn.execute(
