@@ -45,7 +45,10 @@ GET /pending, GET /follow-up, POST /documents/{id}/suggest-folder, POST /approva
 
 ## Security
 - After 5 failed logins, that username is blocked for 5 minutes (HTTP 429). Restarting the API clears this.
-- Document queries are filtered by the user's role in the database query.
+- Every document query, AI search included, is filtered in the database by the user's role and department.
+  A user reads their own department's documents and company-wide ones. Admins read all that aren't retired.
+  Without a department a user reads company-wide documents only.
+- Assign users with `sh scripts/assign.sh <username> "<department>"`; check with `sh scripts/access_report.sh`.
 - The API uses a limited database account.
 - Source files are mounted read-only. Writes are simulated.
 - Logins, questions, document opens and approval actions are logged.

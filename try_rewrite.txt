@@ -1,0 +1,18 @@
+
+Q: Waht was agreed wiith Patner X?
+found=True warnings=['documents_disagree']
+between document [2] (dated 2026-02-05) stating that CAVT and Partner X agreed to train 40 students in solar energy starting in March 2026 [2], and document [6] (dated 2026-02-18) stating that the agreed number is 30 students [6].
+
+- They agreed to train students in solar energy, starting in March 2026 [2]. Partner X will provide the solar panels, and CAVT will provide the trainers and the workshop [2].
+- They agreed to implement a second course in September 2026, and Partner X will host ten students for practical training at its site [7].
+- They agreed to extend the cooperation until December 2027 [1]. The number of students for 2027 was undecided and left to be discussed in January 2027 [1].
+
+Q: how many studnts was that?
+found=True warnings=['documents_disagree']
+40 students (2026-02-05) [1], 30 students (2026-02-18) [2].
+
+Q: هل يمنني مشركة كلمة الرور مع زمميلي؟
+found=True warnings=['draft_source']
+يُحظر مشاركة كلمات المرور [2].
+
+ملاحظة: هذه الإجابة من مسودة غير معتمدة.

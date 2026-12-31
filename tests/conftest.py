@@ -31,10 +31,16 @@ def admin(dbname):
                            password=os.environ["ADMIN_DB_PASSWORD"], autocommit=True)
 
 
-def add_document(db, title, roles, text):
+def department(db, name):
+    db.execute("INSERT INTO departments (name) VALUES (%s) ON CONFLICT DO NOTHING", (name,))
+    return db.execute("SELECT id FROM departments WHERE name = %s", (name,)).fetchone()[0]
+
+
+def add_document(db, title, roles, text, dept="Team", family=None, version=1):
     doc = db.execute(
-        "INSERT INTO documents (title, source, file_path, language, status, version, family) "
-        "VALUES (%s, 'shared', %s, 'en', 'approved', 1, %s) RETURNING id", (title, title, title)).fetchone()[0]
+        "INSERT INTO documents (title, source, file_path, language, status, version, family, department_id) "
+        "VALUES (%s, 'shared', %s, 'en', 'approved', %s, %s, %s) RETURNING id",
+        (title, title, version, family or title, department(db, dept))).fetchone()[0]
     db.execute("INSERT INTO document_permissions SELECT %s, id FROM roles WHERE name = ANY(%s)", (doc, roles))
     db.execute("INSERT INTO chunks (document_id, page, content, embedding) VALUES (%s, 1, %s, %s::vector)",
                (doc, text, str(jana_ai._embed([text])[0])))
@@ -65,6 +71,8 @@ def db():
                 "INSERT INTO users (username, email, password_hash, role_id) "
                 "SELECT %s, %s, crypt(%s, gen_salt('bf', 4)), id FROM roles WHERE name = %s",
                 (name, name + "@example.com", PASSWORD, role))
+        # one shared department, so the older tests keep testing roles
+        conn.execute("UPDATE users SET department_id = %s", (department(conn, "Team"),))
         yield conn
 
 

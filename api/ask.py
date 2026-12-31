@@ -23,7 +23,7 @@ def ask(data: Question, user=Depends(current_user)):
         if data.conversation_id is not None:
             earlier = history.recent(conn, data.conversation_id, user)  # refuses before asking the AI
         log(conn, user["username"], "ask", data.question)
-    reply = jana_ai.answer(data.question, user["role_id"], earlier)
+    reply = jana_ai.answer(data.question, user["id"], earlier)
     conversation_id = data.conversation_id
     if "llm_unavailable" not in reply["warnings"]:
         with get_connection() as conn:

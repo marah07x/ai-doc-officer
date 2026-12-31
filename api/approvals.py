@@ -4,9 +4,9 @@ from pydantic import BaseModel, Field
 from audit import log
 from auth import current_user
 from database import get_connection
+from permissions import READABLE_IDS as MINE, is_reviewer
 
 router = APIRouter()
-MINE = "SELECT document_id FROM document_permissions WHERE role_id = %s"
 
 
 class Suggestion(BaseModel):
@@ -26,7 +26,7 @@ def create(data: Suggestion, user=Depends(current_user)):
         row = conn.execute(
             "INSERT INTO approvals (document_id, suggested_folder, requested_by) "
             "SELECT %s, %s, %s WHERE %s IN (" + MINE + ") RETURNING id",
-            (data.document_id, data.suggested_folder, user["username"], data.document_id, user["role_id"]),
+            (data.document_id, data.suggested_folder, user["username"], data.document_id, user["id"]),
         ).fetchone()
         if row:
             log(conn, user["username"], "suggest", row[0])
@@ -41,17 +41,15 @@ def decide(approval_id: int, data: Decision, user=Depends(current_user)):
         raise HTTPException(400, "Send reject or folder, not both")
     row = None
     with get_connection() as conn:
-        manager = conn.execute(
-            "SELECT 1 FROM roles WHERE id = %s AND name = 'manager'", (user["role_id"],)
-        ).fetchone()
-        if manager is None:
+        reviewer = is_reviewer(conn, user["id"])
+        if not reviewer:
             log(conn, user["username"], "decide_refused", approval_id)
         elif data.reject:
             row = conn.execute(
                 "UPDATE approvals SET status = 'rejected', reason = %s, decided_by = %s, decided_at = now() "
                 "WHERE id = %s AND status = 'pending' AND document_id IN (" + MINE + ") "
                 "RETURNING status, final_folder",
-                (data.reason, user["username"], approval_id, user["role_id"]),
+                (data.reason, user["username"], approval_id, user["id"]),
             ).fetchone()
             if row:
                 log(conn, user["username"], "rejected", approval_id)
@@ -62,11 +60,11 @@ def decide(approval_id: int, data: Decision, user=Depends(current_user)):
                 "decided_by = %s, decided_at = now() "
                 "WHERE id = %s AND status = 'pending' AND document_id IN (" + MINE + ") "
                 "RETURNING status, final_folder",
-                (data.folder, data.folder, user["username"], approval_id, user["role_id"]),
+                (data.folder, data.folder, user["username"], approval_id, user["id"]),
             ).fetchone()
             if row:
                 log(conn, user["username"], row[0], approval_id)
-    if manager is None:
+    if not reviewer:
         raise HTTPException(403, "Only managers can decide")
     if row is None:
         raise HTTPException(404, "No pending approval found")

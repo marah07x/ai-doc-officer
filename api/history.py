@@ -1,4 +1,4 @@
-"""Chat history, pending approvals and original files. Users only reach what their role may see."""
+"""Chat history, pending approvals and original files. Users only reach what they may read now."""
 import os
 import re
 from hashlib import sha256
@@ -11,6 +11,7 @@ from psycopg.types.json import Jsonb
 from audit import log
 from auth import current_user
 from database import get_connection
+from permissions import is_reviewer, readable_ids
 
 router = APIRouter()
 DATA = Path(os.environ.get("DATA_DIR", "/data"))
@@ -21,15 +22,11 @@ def utc(moment):
     return moment.strftime("%Y-%m-%dT%H:%M:%SZ") if moment else None
 
 
-def permitted(conn, role_id):
-    rows = conn.execute("SELECT document_id FROM document_permissions WHERE role_id = %s", (role_id,))
-    return {r[0] for r in rows}
-
-
 def visible(reply, allowed):
     """The whole reply is hidden if any document behind it is no longer allowed."""
     used = reply.get("citations", []) + reply.get("other_versions", [])
-    return all(item["document_id"] in allowed for item in used)
+    ids = [item["document_id"] for item in used] + reply.get("source_ids", [])  # everything the AI read
+    return all(i in allowed for i in ids)
 
 
 def owned(conn, conversation_id, user):
@@ -43,7 +40,7 @@ def owned(conn, conversation_id, user):
 def recent(conn, conversation_id, user, limit=3):
     """The last turns, oldest first, leaving out any the user may no longer see."""
     owned(conn, conversation_id, user)
-    allowed = permitted(conn, user["role_id"])
+    allowed = readable_ids(conn, user["id"])
     rows = conn.execute("SELECT question, reply FROM messages WHERE conversation_id = %s "
                         "ORDER BY id DESC LIMIT %s", (conversation_id, limit)).fetchall()
     return [(q, r["answer"][:500]) for q, r in reversed(rows) if visible(r, allowed)]
@@ -83,7 +80,7 @@ def search(q: str = "", user=Depends(current_user)):
     if not wanted:
         return []
     with get_connection() as conn:
-        allowed = permitted(conn, user["role_id"])
+        allowed = readable_ids(conn, user["id"])
         rows = conn.execute(
             "SELECT c.id, c.title, c.updated_at AT TIME ZONE 'UTC', m.question, m.reply "
             "FROM conversations c JOIN messages m ON m.conversation_id = c.id "
@@ -105,7 +102,7 @@ def search(q: str = "", user=Depends(current_user)):
 def conversation(conversation_id: int, user=Depends(current_user)):
     with get_connection() as conn:
         title = owned(conn, conversation_id, user)
-        allowed = permitted(conn, user["role_id"])
+        allowed = readable_ids(conn, user["id"])
         rows = conn.execute(
             "SELECT question, asked_at AT TIME ZONE 'UTC', reply FROM messages "
             "WHERE conversation_id = %s ORDER BY id", (conversation_id,)).fetchall()
@@ -126,14 +123,13 @@ def delete(conversation_id: int, user=Depends(current_user)):
 @router.get("/approvals")
 def pending_approvals(user=Depends(current_user)):
     with get_connection() as conn:
-        if not conn.execute("SELECT 1 FROM roles WHERE id = %s AND name = 'manager'",
-                            (user["role_id"],)).fetchone():
+        if not is_reviewer(conn, user["id"]):
             raise HTTPException(403, "Only managers can see pending approvals")
         rows = conn.execute(
             "SELECT a.id, d.id, d.title, a.suggested_folder, a.requested_by, a.requested_at AT TIME ZONE 'UTC' "
             "FROM approvals a JOIN documents d ON d.id = a.document_id "
-            "JOIN document_permissions p ON p.document_id = d.id AND p.role_id = %s "
-            "WHERE a.status = 'pending' ORDER BY a.id", (user["role_id"],)).fetchall()
+            "JOIN readable_documents(%s) mine ON mine.id = d.id "
+            "WHERE a.status = 'pending' ORDER BY a.id", (user["id"],)).fetchall()
     return [{"approval_id": a, "document_id": d, "title": t, "folder": f, "status": "pending",
              "requested_by": who, "requested_at": utc(at)} for a, d, t, f, who, at in rows]
 
@@ -157,7 +153,7 @@ def original(conn, document_id):
 def document_file(document_id: int, user=Depends(current_user)):
     with get_connection() as conn:
         path = None
-        if document_id in permitted(conn, user["role_id"]):
+        if document_id in readable_ids(conn, user["id"]):
             path = original(conn, document_id)
         log(conn, user["username"], "file_opened" if path else "file_refused", document_id)
     if path is None:

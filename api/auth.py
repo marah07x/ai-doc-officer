@@ -50,12 +50,13 @@ def current_user(creds: HTTPAuthorizationCredentials = Depends(bearer)):
         raise HTTPException(401, "Invalid or expired token")
     with get_connection() as conn:
         row = conn.execute(
-            "SELECT id, username, role_id FROM users WHERE username = %s",
+            "SELECT u.id, u.username, u.role_id, d.name, u.is_admin FROM users u "
+            "LEFT JOIN departments d ON d.id = u.department_id WHERE u.username = %s",
             (payload["sub"],),
         ).fetchone()
     if row is None:
         raise HTTPException(401, "Unknown user")
-    return {"id": row[0], "username": row[1], "role_id": row[2]}
+    return {"id": row[0], "username": row[1], "role_id": row[2], "department": row[3], "is_admin": row[4]}
 
 
 @router.get("/me")

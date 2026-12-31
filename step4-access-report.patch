@@ -1,0 +1,108 @@
+diff --git a/db/migrations/003_access_rule.sql b/db/migrations/003_access_rule.sql
+new file mode 100644
+index 0000000..1b2c11b
+--- /dev/null
++++ b/db/migrations/003_access_rule.sql
+@@ -0,0 +1,15 @@
++-- The department rule, in one place, for the report now and enforcement later.
++-- Nothing calls it from the API yet. Role permissions apply as well, so it only narrows access.
++CREATE FUNCTION department_allows(u users, d documents) RETURNS boolean LANGUAGE sql STABLE AS $$
++    SELECT u.is_admin OR d.company_wide OR coalesce(
++        d.department_id = u.department_id
++        AND (NOT d.managers_only OR EXISTS (SELECT 1 FROM roles r WHERE r.id = u.role_id AND r.name = 'manager')),
++        false)
++$$;
++
++-- What each user reads today, and whether they would keep it.
++CREATE VIEW access_preview AS
++SELECT u.username, d.id AS document_id, department_allows(u, d) AS kept
++FROM users u
++JOIN document_permissions p ON p.role_id = u.role_id
++JOIN documents d ON d.id = p.document_id;
+diff --git a/scripts/access_report.sh b/scripts/access_report.sh
+new file mode 100644
+index 0000000..62e6365
+--- /dev/null
++++ b/scripts/access_report.sh
+@@ -0,0 +1,25 @@
++#!/bin/sh
++# What would change if departments controlled access. Reads only.
++set -e
++cd "$(dirname "$0")/.."
++docker compose exec -T db psql -q -U postgres -d docofficer -v ON_ERROR_STOP=1 <<'SQL'
++\pset pager off
++\echo 'USERS: documents readable today, and after switching departments on'
++SELECT u.username, r.name AS role, coalesce(x.name, '(none)') AS department, u.is_admin AS admin,
++       count(a.document_id) AS today, count(a.document_id) FILTER (WHERE a.kept) AS after
++FROM users u
++JOIN roles r ON r.id = u.role_id
++LEFT JOIN departments x ON x.id = u.department_id
++LEFT JOIN access_preview a ON a.username = u.username
++GROUP BY u.id, r.name, x.name ORDER BY u.username;
++
++\echo 'CANDIDATES FOR SHARING: every role reads these today, but they are not company-wide'
++SELECT d.id, coalesce(x.name, '(none)') AS department, d.status, d.title
++FROM documents d LEFT JOIN departments x ON x.id = d.department_id
++WHERE NOT d.company_wide AND d.status <> 'superseded'
++  AND (SELECT count(*) FROM document_permissions p WHERE p.document_id = d.id) = (SELECT count(*) FROM roles)
++ORDER BY 2, 4, 1;
++
++\echo 'DEPARTMENTS'
++SELECT name FROM departments ORDER BY name;
++SQL
+diff --git a/scripts/assign.sh b/scripts/assign.sh
+new file mode 100644
+index 0000000..44f53cc
+--- /dev/null
++++ b/scripts/assign.sh
+@@ -0,0 +1,11 @@
++#!/bin/sh
++# Puts a user in an existing department:  sh scripts/assign.sh sami Training
++set -e
++cd "$(dirname "$0")/.."
++[ $# -eq 2 ] || { echo 'Usage: sh scripts/assign.sh <username> "<department>"'; exit 1; }
++docker compose exec -T db psql -q -U postgres -d docofficer -v ON_ERROR_STOP=1 -v who="$1" -v dept="$2" <<'SQL'
++UPDATE users u SET department_id = x.id FROM departments x
++WHERE u.username = :'who' AND lower(x.name) = lower(:'dept')
++RETURNING u.username, x.name AS department;
++SQL
++echo "No row above means the user or department name is wrong, and nothing changed."
+diff --git a/tests/test_access_rule.py b/tests/test_access_rule.py
+new file mode 100644
+index 0000000..c542950
+--- /dev/null
++++ b/tests/test_access_rule.py
+@@ -0,0 +1,33 @@
++import pytest
++
++from conftest import add_document
++
++
++@pytest.fixture
++def rule(db):
++    """rule(user, **document settings) -> would this user keep the document?"""
++    doc = add_document(db, "rule", ["staff", "manager"], "x")
++    db.execute("INSERT INTO departments (name) VALUES ('Alpha'), ('Beta')")
++
++    def check(role="staff", user_dept="Alpha", admin=False, doc_dept="Alpha", managers=False, shared=False):
++        db.execute("UPDATE users SET role_id = (SELECT id FROM roles WHERE name = %s), is_admin = %s, "
++                   "department_id = (SELECT id FROM departments WHERE name = %s) WHERE username = 'sami'",
++                   (role, admin, user_dept))
++        db.execute("UPDATE documents SET department_id = (SELECT id FROM departments WHERE name = %s), "
++                   "managers_only = %s, company_wide = %s WHERE id = %s", (doc_dept, managers, shared, doc))
++        return db.execute("SELECT kept FROM access_preview WHERE username = 'sami' AND document_id = %s",
++                          (doc,)).fetchone()[0]
++
++    return check
++
++
++def test_department_rule(rule):
++    assert rule()
++    assert not rule(doc_dept="Beta")
++    assert not rule(role="manager", doc_dept="Beta")  # managers: own department only
++    assert not rule(managers=True)
++    assert rule(role="manager", managers=True)
++    assert not rule(user_dept=None)
++    assert not rule(user_dept=None, doc_dept=None)  # no department never matches no department
++    assert rule(user_dept=None, shared=True)
++    assert rule(admin=True, doc_dept=None)

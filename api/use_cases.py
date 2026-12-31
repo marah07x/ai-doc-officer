@@ -15,8 +15,7 @@ def suggest(document_id: int, user=Depends(current_user)):
     with get_connection() as conn:
         row = conn.execute(
             "SELECT d.title, (SELECT string_agg(c.content, ' ' ORDER BY c.id) FROM chunks c WHERE c.document_id = d.id) "
-            "FROM documents d JOIN document_permissions p ON p.document_id = d.id "
-            "WHERE p.role_id = %s AND d.id = %s", (user["role_id"], document_id)).fetchone()
+            "FROM readable_documents(%s) d WHERE d.id = %s", (user["id"], document_id)).fetchone()
     if row is None:
         raise HTTPException(404, "Document not found")
     suggestion, problem = jana_ai.suggest_folder(f"{row[0]}\n{row[1] or ''}")
@@ -35,4 +34,4 @@ def follow_up(user=Depends(current_user)):
     """Use case 4. Letters that still need a reply, and letters a person should check."""
     with get_connection() as conn:
         log(conn, user["username"], "follow_up")
-    return jana_ai.check_letters(user["role_id"])
+    return jana_ai.check_letters(user["id"])

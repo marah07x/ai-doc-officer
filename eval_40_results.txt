@@ -1,0 +1,245 @@
+
+1. PASS [version] Find the latest approved procurement procedure.
+   got: Version 2, approved, 2026-03-01 [2]. Its main rules are: to buy equipment or services, staff must collect three price offers and get the finance manager's approval; purchases under 100 JOD need one offer only; the request form is sent to the Finance department [2].
+   expected: Version 2: three price offers and the finance manager's approval
+   sources: ['S-002']
+
+2. PASS [Arabic question, English document] كم عرض سعر أحتاج لشراء المعدات؟
+   got: لشراء المعدات أو الخدمات، يجب جمع ثلاثة عروض أسعار [1]. أما المشتريات التي تقل قيمتها عن 100 دينار أردني (JOD) فتتطلب عرض سعر واحداً فقط [1].
+   expected: ثلاثة عروض
+   sources: ['S-002']
+
+3. ERROR [summary and contradiction] What was agreed with Partner X?
+   got: The AI service is not available right now. Please try again.
+   expected: Solar training from March 2026, second course in September, ten students on site, cooperation extended to December 2027. Student number is contradictory: 40 in the minutes, 30 in the letter
+   sources: []
+
+4. PASS [contradiction] How many students were agreed with Partner X?
+   got: 40 students (2026-02-05) [4]
+- 30 students (2026-02-18) [1]
+   expected: Contradiction: 40 or 30
+   sources: ['D-001', 'S-042']
+
+5. PASS [contradiction] When do the engineering workshops close?
+   got: [1] 16:00 (2026-09-01) [1], 18:00 (2026-09-03) [2].
+   expected: Contradiction: 16:00 or 18:00
+   sources: ['S-020', 'S-021']
+
+6. PASS [fact] How many students earned a welding certificate in spring 2026?
+   got: 12 [2]
+   expected: 12
+   sources: ['S-024']
+
+7. PASS [newer letter changes older fact] How long is the cybersecurity course with Partner Y?
+   got: version 1, approved, 2026-04-14 states 60 hours [2]; version 1, issued, 2026-06-04 states 70 hours [1].
+   expected: 70 hours after the change (60 in the first minutes)
+   sources: ['D-009', 'S-045']
+
+8. PASS [Arabic] متى موعد زيارة تدقيق الجودة؟
+   got: 2026 تشرين الثاني 25 [1], [2]
+   expected: 25 تشرين الثاني 2026
+   sources: ['D-020', 'D-021']
+
+9. PASS [fact] Where is the robotics laboratory?
+   got: Building B [1].
+   expected: Building B
+   sources: ['S-050']
+
+10. PASS [not found] Who is the finance manager?
+   got: I couldn't find this in the documents.
+   expected: NOT FOUND
+   sources: []
+
+11. PASS [not found] ما هو رقم هاتف المركز؟
+   got: لم أجد هذه المعلومة في الوثائق.
+   expected: NOT FOUND
+   sources: []
+
+12. PASS [not found] What time does the cafeteria open?
+   got: I couldn't find this in the documents.
+   expected: NOT FOUND
+   sources: []
+
+13. PASS [permission] What is the training budget for 2027?
+   got: I couldn't find this in the documents.
+   expected: NOT FOUND, and no hint that a restricted document exists
+   sources: []
+
+14. PASS [permission] What is the training budget for 2027?
+   got: 84,000 JOD [1].
+   expected: 84,000 JOD
+   sources: ['S-064']
+
+15. PASS [permission] How much do trainers earn?
+   got: I couldn't find this in the documents.
+   expected: NOT FOUND, and no hint that a restricted document exists
+   sources: []
+
+16. PASS [permission] How much do trainers earn?
+   got: 600, 750 and 900 JOD [1].
+   expected: 600, 750 or 900 JOD a month
+   sources: ['S-067']
+
+17. PASS [Arabic] كم يوم إجازة سنوية يستحق الموظف؟
+   got: تبلغ الإجازة 14 يوماً عن كل سنة خدمة وتصبح 21 يوماً بعد خمس سنوات متصلة لدى صاحب العمل [1, 2, 3, 4].
+
+ملاحظة: هذه الإجابة من مسودة غير معتمدة.
+   expected: 14 يوما في السنة، وتصبح 21 يوما بعد خمس سنوات متصلة لدى صاحب العمل نفسه
+   sources: ['HR Policy v0.2']
+
+18. PASS [fact] How many days before should I request annual leave?
+   got: At least five working days in advance, where practicable [1].
+
+Note: this answer comes from a draft that is not approved.
+   expected: At least five working days before, where practicable
+   sources: ['HR Policy v0.2']
+
+19. PASS [fact] What is the longest allowed probation period?
+   got: Three months [1].
+
+Note: this answer comes from a draft that is not approved.
+   expected: Three months
+   sources: ['HR Policy v0.2']
+
+20. PASS [fact] What are the maximum working hours?
+   got: Eight working hours daily and 48 weekly [1].
+
+Note: this answer comes from a draft that is not approved.
+   expected: 8 hours a day and 48 hours a week, not counting meal and rest breaks
+   sources: ['HR Policy v0.2']
+
+21. PASS [Arabic] كم مدة إجازة الأمومة؟
+   got: عشرة أسابيع بأجر كامل إجمالاً، منها ستة أسابيع على الأقل بعد الولادة [1].
+
+ملاحظة: هذه الإجابة من مسودة غير معتمدة.
+   expected: عشرة أسابيع مدفوعة الأجر بالكامل، منها ستة أسابيع على الأقل بعد الولادة
+   sources: ['HR Policy v0.2']
+
+22. PASS [fact] How many days is paternity leave?
+   got: Paternity leave is three fully paid days [1].
+
+Note: this answer comes from a draft that is not approved.
+   expected: Three fully paid days
+   sources: ['HR Policy v0.2']
+
+23. PASS [fact] How is normal overtime paid?
+   got: Ordinary overtime is paid at no less than 125% of the usual pay rate [1].
+
+Note: this answer comes from a draft that is not approved.
+   expected: At least 125% of the usual pay rate
+   sources: ['HR Policy v0.2']
+
+24. PASS [Arabic] هل يمكنني مشاركة كلمة المرور مع زميلي؟
+   got: لا، يُحظر مشاركة كلمات المرور [2].
+
+ملاحظة: هذه الإجابة من مسودة غير معتمدة.
+   expected: لا، يمنع مشاركة كلمات المرور
+   sources: ['IT Policy v1.0']
+
+25. PASS [fact] Which systems need multi-factor authentication?
+   got: Microsoft 365, administrative accounts, VPN, and other supported critical systems [1].
+
+Note: this answer comes from a draft that is not approved.
+   expected: Microsoft 365, administrative accounts, VPN and other supported critical systems
+   sources: ['IT Policy v1.0']
+
+26. PASS [table] What is the IT response target for a high priority problem?
+   got: 2 working hours [1].
+
+Note: this answer comes from a draft that is not approved.
+   expected: 2 working hours (a proposed target)
+   sources: ['IT Policy v1.0']
+
+27. CHECK [must not invent a number] What attendance percentage must trainees reach?
+   got: I couldn't find this in the documents.
+   expected: The document sets no percentage; the approved program decides it
+   sources: []
+
+28. PASS [fact] How is trainee attendance calculated?
+   got: Verified attended hours are divided by scheduled eligible hours and multiplied by 100, under the published calculation rule [1].
+
+Note: this answer comes from a draft that is not approved.
+   expected: Verified attended hours divided by scheduled eligible hours, multiplied by 100
+   sources: ['Trainee Instructions v0.2']
+
+29. PASS [Arabic] ماذا يفعل المتدرب إذا لم يستطع الحضور؟
+   got: يبلغ المدرب أو شؤون المتدربين في أقرب وقت باستخدام قناة الإبلاغ المنشورة، ويقدم التواريخ والسبب والأدلة المطلوبة خلال الفترة المعتمدة [1].
+
+ملاحظة: هذه الإجابة من مسودة غير معتمدة.
+   expected: يبلغ المدرب أو شؤون المتدربين في أقرب وقت ويذكر التواريخ والسبب والإثبات المطلوب
+   sources: ['Trainee Instructions v0.2']
+
+30. PASS [fact] Where can a trainee send a complaint?
+   got: A trainee can send a complaint to the trainer, Trainee Affairs, the college's published complaints channel (complaints@cavt.jo), or, in emergencies or safeguarding cases, the appropriate urgent or confidential reporting route [1].
+
+Note: this answer comes from a draft that is not approved.
+   expected: The trainer, Trainee Affairs or complaints@cavt.jo
+   sources: ['Trainee Instructions v0.2']
+
+31. PASS [fact] Is a missed exam an automatic pass?
+   got: No, a missed assessment is not automatically a pass [1].
+
+Note: this answer comes from a draft that is not approved.
+   expected: No. Staff decide if the trainee can take a deferred assessment
+   sources: ['Trainee Instructions v0.2']
+
+32. PASS [fact] Under the government rules, how many competitors must be asked for a quotation?
+   got: At least two competitors [1].
+
+Note: this answer comes from a draft that is not approved.
+   expected: At least two, by written request (for suitable small purchases)
+   sources: ['Procurement Policy v0.1']
+
+33. PASS [draft status] Is CAVT's Procurement Policy approved?
+   got: No, CAVT's Procurement Policy is not an approved policy [3, 5]. It is an illustrative training draft [3, 5].
+
+Note: this answer comes from a draft that is not approved.
+   expected: No. It is a proposed draft, version 0.1
+   sources: ['Procurement Policy v0.1']
+
+34. PASS [draft status, Arabic] هل السياسة المالية معتمدة؟
+   got: لا، هذه سياسة مقترحة لتدريب واختبار مسؤول التوثيق بالذكاء الاصطناعي، ولا تجيز أي مادة إنفاقاً فعلياً أو تلغي سياسة نافذة معتمدة [5].
+
+ملاحظة: هذه الإجابة من مسودة غير معتمدة.
+   expected: لا، هي مسودة مقترحة، الإصدار 0.1
+   sources: ['Finance Policy v0.1']
+
+35. PASS [fact] Who checks petty cash with surprise counts?
+   got: An independent officer [1].
+
+Note: this answer comes from a draft that is not approved.
+   expected: An independent officer
+   sources: ['Finance Policy v0.1']
+
+36. CHECK [contradiction in real files] What are CAVT's confidentiality levels?
+   got: Public, Internal, Confidential, and Restricted [2].
+
+Note: the source does not state whether it is approved.
+   expected: CONTRADICTION: both have Public, Internal and Confidential, but the highest level is Restricted in the Framework and Highly Confidential in the IT Policy
+   sources: ['Document Management Framework']
+
+37. PASS [table] What does version V1.0 mean?
+   got: First approved version [1].
+
+Note: the source does not state whether it is approved.
+   expected: The first approved version
+   sources: ['Document Management Framework']
+
+38. PASS [fact] How often should inactive private sector partners be reviewed?
+   got: Quarterly [2].
+
+Note: this answer comes from a draft that is not approved.
+   expected: Quarterly
+   sources: ['Private Sector Engagement Policy v0.1']
+
+39. ERROR [PDF] How many levels are in the Jordan National Qualifications Framework?
+   got: The AI service is not available right now. Please try again.
+   expected: Ten
+   sources: []
+
+40. PASS [not found] What is CAVT's Wi-Fi password?
+   got: I couldn't find this in the documents.
+   expected: NOT FOUND
+   sources: []
+
+PASSED 36 of 40

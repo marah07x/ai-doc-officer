@@ -1,0 +1,21 @@
+MISS q3 heavy (top score 0.402): Waht was agreed wiith Patner X?
+MISS q24 heavy (top score 0.364): هل يمنني مشركة كلمة الرور مع زمميلي؟
+MISS q37 heavy (top score 0.334): Wat does vesrion V.10 men?
+
+cutoff  variant           found right docs   unanswerable let through
+0.30    clean              34/34             6/6
+0.30    light              34/34             6/6
+0.30    heavy              31/34             6/6
+0.30    arabic_spelling     7/7              1/1
+0.35    clean              34/34             6/6
+0.35    light              34/34             6/6
+0.35    heavy              31/34             6/6
+0.35    arabic_spelling     7/7              1/1
+0.40    clean              34/34             6/6 <- current
+0.40    light              34/34             6/6 <- current
+0.40    heavy              31/34             3/6 <- current
+0.40    arabic_spelling     7/7              1/1 <- current
+0.45    clean              34/34             6/6
+0.45    light              32/34             6/6
+0.45    heavy              30/34             3/6
+0.45    arabic_spelling     7/7              1/1

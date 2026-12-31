@@ -1,17 +1,16 @@
 #!/bin/sh
-# What would change if departments controlled access. Reads only.
+# Who can read how much, and what could be shared. Reads only.
 set -e
 cd "$(dirname "$0")/.."
 docker compose exec -T db psql -q -U postgres -d docofficer -v ON_ERROR_STOP=1 <<'SQL'
 \pset pager off
-\echo 'USERS: documents readable today, and after switching departments on'
+\echo 'USERS: how many documents each one can read'
 SELECT u.username, r.name AS role, coalesce(x.name, '(none)') AS department, u.is_admin AS admin,
-       count(a.document_id) AS today, count(a.document_id) FILTER (WHERE a.kept) AS after
+       (SELECT count(*) FROM readable_documents(u.id)) AS can_read
 FROM users u
 JOIN roles r ON r.id = u.role_id
 LEFT JOIN departments x ON x.id = u.department_id
-LEFT JOIN access_preview a ON a.username = u.username
-GROUP BY u.id, r.name, x.name ORDER BY u.username;
+ORDER BY u.username;
 
 \echo 'CANDIDATES FOR SHARING: every role reads these today, but they are not company-wide'
 SELECT d.id, coalesce(x.name, '(none)') AS department, d.status, d.title
