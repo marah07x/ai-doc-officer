@@ -15,6 +15,7 @@ until docker compose exec -T db pg_isready -q -h 127.0.0.1 -U postgres; do sleep
 
 sql() { docker compose exec -T db psql -q -U postgres -d docofficer -v ON_ERROR_STOP=1 "$@"; }
 sql < db/schema.sql
+sh scripts/migrate.sh
 if [ -z "$(sql -tAc "SELECT 1 FROM pg_roles WHERE rolname = 'app_user'")" ]; then
   sql -v app_password="$APP_DB_PASSWORD" < db/app_user.sql
 fi

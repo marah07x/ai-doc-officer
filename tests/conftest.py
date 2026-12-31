@@ -49,6 +49,9 @@ def db():
         server.execute(f"CREATE DATABASE {NAME}")
     with admin(NAME) as conn:
         conn.execute((ROOT / "db/schema.sql").read_text(encoding="utf-8"))
+        for migration in sorted((ROOT / "db/migrations").glob("*.sql")):
+            with conn.transaction():
+                conn.execute(migration.read_text(encoding="utf-8"))
         # app_user is shared by the whole server; only its grants belong to this database
         if not conn.execute("SELECT 1 FROM pg_roles WHERE rolname = 'app_user'").fetchone():
             conn.execute(psycopg.sql.SQL("CREATE ROLE app_user LOGIN PASSWORD {}").format(

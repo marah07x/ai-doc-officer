@@ -8,6 +8,12 @@ Docker with Compose, Git, openssl. Internet is needed for the first build.
 API: http://localhost:8000 (interactive page: /docs)
 Test users: sami (staff), mona (manager), fadi (finance), huda (hr). Password: DEMO_PASSWORD in .env
 
+## Upgrading an existing database
+    sh scripts/backup.sh
+    sh scripts/setup.sh
+This runs the new files in db/migrations/ once each and shows how many documents each department got.
+Then choose an admin: `sh scripts/make_admin.sh <username>`.
+
 ## AI key
 Create a free key at aistudio.google.com and put it in .env: GEMINI_API_KEY=...
 Then run `sh scripts/setup.sh` again. Never put .env in Git.
