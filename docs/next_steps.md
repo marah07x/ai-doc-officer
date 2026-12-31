@@ -9,7 +9,7 @@ Open:
    table chunking, then rerun all 40 questions and the typo tests.
 2. Answers can start mid-sentence after the word CONFLICT is stripped.
 3. Rerun the 40-question evaluation with the rewrite step.
-4. /login has no rate limit; POST /approvals accepts any folder name.
+4. POST /approvals accepts any folder name.
 
 Q36 follow-up: not fixed, known limitation. English keyword ranking put the passage 16th of 134.
 Adding a description raised its score from 0.382 to 0.419; top 8 needed 0.527.

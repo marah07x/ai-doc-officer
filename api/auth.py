@@ -5,8 +5,9 @@ from datetime import datetime, timedelta, timezone
 import jwt
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
+import login_limit
 from database import get_connection
 
 router = APIRouter()
@@ -15,12 +16,18 @@ SECRET = os.environ["JWT_SECRET"]
 
 
 class Login(BaseModel):
-    username: str
+    username: str = Field(max_length=50)  # the length of users.username
     password: str
 
 
 @router.post("/login")
 def login(data: Login):
+    wait = login_limit.start_attempt(data.username)
+    if wait:  # same answer for real and unknown usernames, even with the right password
+        with get_connection() as conn:
+            log(conn, data.username, "login_blocked")
+        raise HTTPException(429, "Too many failed logins. Try again later.",
+                            headers={"Retry-After": str(wait)})
     with get_connection() as conn:
         row = conn.execute(
             "SELECT username FROM users "
@@ -30,6 +37,7 @@ def login(data: Login):
         log(conn, data.username, "login_ok" if row else "login_failed")
     if row is None:
         raise HTTPException(401, "Wrong username or password")
+    login_limit.succeeded(data.username)
     expires = datetime.now(timezone.utc) + timedelta(hours=8)
     token = jwt.encode({"sub": row[0], "exp": expires}, SECRET, algorithm="HS256")
     return {"token": token}
