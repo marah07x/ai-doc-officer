@@ -135,6 +135,7 @@ def load(conn, folder):
         for d in listed:
             count = store(conn, found[unicodedata.normalize("NFC", d["file"])], d)
             print(f"{d['status']:8} {count:4} chunks  {d['short_name']} ({d['language']})")
+        conn.execute("SELECT place_documents()")
     print(f"Loaded {len(listed)} files.")
 
 

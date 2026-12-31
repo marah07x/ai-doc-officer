@@ -94,6 +94,7 @@ def main(folder):
         for d in documents:
             store(conn, folder, d)
         retire_removed(conn, folder, documents)
+        conn.execute("SELECT place_documents()")
         conn.commit()
         print(f"Stored {len(documents)} documents. Now making the embeddings...")
         print(f"Done. {embed_new_chunks(conn)} new embeddings.")

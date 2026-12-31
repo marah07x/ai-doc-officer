@@ -75,3 +75,4 @@ with psycopg.connect(host="db", dbname="docofficer", user="postgres",
                         "INSERT INTO chunks (document_id, page, content, ocr_confidence) VALUES (%s, %s, %s, %s)",
                         (row[0], page, piece, CONF.get(page)))
         print("STORED", path.name)
+    conn.execute("SELECT place_documents()")

@@ -59,8 +59,8 @@ def store(conn, path, status, role_ids):
                 "SELECT coalesce(max(version), 0) FROM documents WHERE family = %s", (family,)).fetchone()[0]
             conn.execute("UPDATE documents SET status = 'superseded' WHERE family = %s", (family,))
             doc_id = conn.execute(
-                "INSERT INTO documents (title, source, file_path, language, status, version, family, category) "
-                "VALUES (%s, 'shared', %s, 'ar', %s, %s, %s, 'Training') RETURNING id",
+                "INSERT INTO documents (title, source, file_path, language, status, version, family, category, department) "
+                "VALUES (%s, 'shared', %s, 'ar', %s, %s, %s, 'Training', 'Training') RETURNING id",
                 (title, f"training/{path.name}#v{version}", status, version, family)).fetchone()[0]
             conn.execute("INSERT INTO training_sources VALUES (%s, %s, %s, %s)",
                          (doc_id, path.name, digest, "\n".join(warnings)))
@@ -99,6 +99,7 @@ def load(conn, folder, status, roles):
         print(result, path.name)
         for warning in warnings:
             print("   warning:", warning)
+    conn.execute("SELECT place_documents()")
     return failed
 
 

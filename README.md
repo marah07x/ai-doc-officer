@@ -14,6 +14,11 @@ Test users: sami (staff), mona (manager), fadi (finance), huda (hr). Password: D
 This runs the new files in db/migrations/ once each and shows how many documents each department got.
 Then choose an admin: `sh scripts/make_admin.sh <username>`.
 
+## Sharing with everyone
+    sh scripts/share.sh on <document id>
+    sh scripts/share.sh off <document id>
+Sharing covers all versions of a document and stays after reloading the files.
+
 ## AI key
 Create a free key at aistudio.google.com and put it in .env: GEMINI_API_KEY=...
 Then run `sh scripts/setup.sh` again. Never put .env in Git.
