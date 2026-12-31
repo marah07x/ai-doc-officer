@@ -53,6 +53,8 @@ GET /pending, GET /follow-up, POST /documents/{id}/suggest-folder, POST /approva
 - Source files are mounted read-only. Writes are simulated.
 - Logins, questions, document opens and approval actions are logged.
 
+Database changes and rollback: see docs/database.md.
+
 ## Backup
     sh scripts/backup.sh
 Covers the database only, not source files. Restore has not been tested.
