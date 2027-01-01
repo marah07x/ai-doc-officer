@@ -62,7 +62,7 @@ Database changes and rollback: see docs/database.md.
 
 ## Backup
     sh scripts/backup.sh
-Covers the database only, not source files or uploaded files. Restore has not been tested.
+Saves the database and uploaded files, not data/ or .env. Test the newest backup with `sh scripts/restore_test.sh`.
 
 ## Limitations
 - Documents added with ingest.py have status "unknown", so /ask does not use them.
