@@ -39,7 +39,7 @@ def test_only_managers_decide(client, login, db, pending, user):
 def test_a_decision_cannot_be_repeated(client, login, db, pending):
     mona = login("mona")
     decide(client, mona, pending)
-    assert decide(client, mona, pending, folder="/Other").status_code == 404
+    assert decide(client, mona, pending, folder="/Training/Reports").status_code == 404
     assert row(db, pending)[1] == "/Quality/Policies"
 
 
@@ -58,6 +58,29 @@ def test_manager_cannot_decide_on_a_document_they_cannot_read(client, login, db,
     assert row(db, approval)[0] == "pending"
 
 
-@pytest.mark.xfail(strict=True, reason="known gap: the folder is not checked against the filing guide")
 def test_unknown_folder_is_refused(client, login, docs):
-    assert suggest(client, login("sami"), docs["public"], "/../../anything").status_code >= 400
+    assert suggest(client, login("sami"), docs["public"], "/../../anything").status_code == 400
+
+
+def test_override_must_be_a_guide_folder(client, login, db, pending):
+    assert decide(client, login("mona"), pending, folder="/Made/Up").status_code == 400
+    assert row(db, pending)[0] == "pending"
+
+
+def test_old_request_with_unknown_folder_cannot_be_approved(client, login, db, docs):
+    old = db.execute("INSERT INTO approvals (document_id, suggested_folder) VALUES (%s, '/Made/Up') RETURNING id",
+                     (docs["public"],)).fetchone()[0]
+    assert decide(client, login("mona"), old).status_code == 400
+    assert decide(client, login("mona"), old, folder="/Quality/Policies").json()["status"] == "overridden"
+
+
+def test_one_pending_request_per_document(client, login, db, docs, pending):
+    assert suggest(client, login("mona"), docs["public"]).status_code == 409
+    reply = client.post(f"/documents/{docs['public']}/suggest-folder", headers=login("mona")).json()
+    assert reply["approval_id"] == pending and reply["warnings"] == ["already_pending"]
+    assert db.execute("SELECT count(*) FROM approvals").fetchone()[0] == 1
+
+
+def test_a_new_request_is_allowed_after_a_decision(client, login, docs, pending):
+    decide(client, login("mona"), pending, reject=True)
+    assert suggest(client, login("sami"), docs["public"]).status_code == 200

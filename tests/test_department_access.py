@@ -44,7 +44,7 @@ def test_employee_reaches_only_their_department(client, login, db, world, prompt
         assert client.get(f"/documents/{world[own]}{suffix}", headers=headers).status_code == 200
         assert client.get(f"/documents/{world[other]}{suffix}", headers=headers).status_code == 404
     assert client.post(f"/documents/{world[other]}/suggest-folder", headers=headers).status_code == 404
-    reply = client.post("/approvals", json={"document_id": world[other], "suggested_folder": "/A"}, headers=headers)
+    reply = client.post("/approvals", json={"document_id": world[other], "suggested_folder": "/Quality/Policies"}, headers=headers)
     assert reply.status_code == 404 and prompts == []
     assert len(listed(client, headers)) == 1
 
@@ -133,7 +133,7 @@ def test_letter_lists_stay_in_the_department(client, login, db, world, prompts):
 
 
 def test_a_manager_cannot_see_or_decide_for_another_department(client, login, db, world):
-    number = client.post("/approvals", json={"document_id": world["finance"], "suggested_folder": "/A"},
+    number = client.post("/approvals", json={"document_id": world["finance"], "suggested_folder": "/Quality/Policies"},
                          headers=login("fadi2")).json()["approval_id"]
     db.execute("UPDATE users SET role_id = (SELECT id FROM roles WHERE name = 'manager') WHERE username = 'huda'")
     headers = login("huda")

@@ -27,7 +27,7 @@ def test_lost_permission_hides_reply_and_search_text(client, login, db, docs, pr
 
 def test_approval_list_and_reject(client, login, docs):
     sami, mona = login("sami"), login("mona")
-    number = client.post("/approvals", json={"document_id": docs["public"], "suggested_folder": "/A"},
+    number = client.post("/approvals", json={"document_id": docs["public"], "suggested_folder": "/Quality/Policies"},
                          headers=sami).json()["approval_id"]
     assert client.get("/approvals", headers=sami).status_code == 403
     assert client.get("/approvals", headers=mona).json()[0]["requested_by"] == "sami"

@@ -4,8 +4,13 @@ import jana_ai
 from audit import log
 from auth import current_user
 from database import get_connection
+from permissions import pending_approval
 
 router = APIRouter()
+
+
+def already_pending(approval_id):
+    return {"suggestion": None, "approval_id": approval_id, "status": "pending", "warnings": ["already_pending"]}
 
 
 @router.post("/documents/{document_id}/suggest-folder")
@@ -18,10 +23,17 @@ def suggest(document_id: int, user=Depends(current_user)):
             "FROM readable_documents(%s) d WHERE d.id = %s", (user["id"], document_id)).fetchone()
     if row is None:
         raise HTTPException(404, "Document not found")
+    with get_connection() as conn:
+        waiting = pending_approval(conn, document_id)
+    if waiting:  # no need to ask the AI again
+        return already_pending(waiting)
     suggestion, problem = jana_ai.suggest_folder(f"{row[0]}\n{row[1] or ''}")
     if problem:
         return {"suggestion": None, "approval_id": None, "warnings": [problem]}
     with get_connection() as conn:
+        waiting = pending_approval(conn, document_id)  # someone may have asked while the AI was thinking
+        if waiting:
+            return already_pending(waiting)
         approval = conn.execute(
             "INSERT INTO approvals (document_id, suggested_folder, requested_by) VALUES (%s, %s, %s) RETURNING id",
             (document_id, suggestion["folder"], user["username"])).fetchone()

@@ -260,6 +260,13 @@ def _answer(question, user_id, meaning, rows):
 with open(Path(__file__).parent / "filing_guide.csv", encoding="utf-8-sig") as _f:
     GUIDE = list(csv.DictReader(_f))
 
+
+def _folders(row):
+    return [w.strip(",") for w in row["folder"].split() if w.startswith("/") or w == "DIWAN"]
+
+
+FOLDERS = {folder for row in GUIDE for folder in _folders(row)}
+
 FILING_RULES = """You help CAVT staff file documents. Use ONLY the filing guide below.
 Reply with only JSON, with these keys:
 "category": copied exactly from the guide, or "UNSURE" if nothing fits
@@ -280,8 +287,7 @@ def suggest_folder(text):
     row = next((g for g in GUIDE if isinstance(s, dict) and g["category"] == s.get("category")), None)
     if row is None:
         return None, "no_clear_folder"
-    folders = [w.strip(",") for w in row["folder"].split() if w.startswith("/") or w == "DIWAN"]
-    if s.get("folder") not in folders or not s.get("department") or str(s["department"]) not in row["responsible_department"]:
+    if s.get("folder") not in _folders(row) or not s.get("department") or str(s["department"]) not in row["responsible_department"]:
         return None, "suggestion_not_in_guide"
     tags = s.get("tags") if isinstance(s.get("tags"), list) else []
     return {"category": s["category"], "department": s["department"], "folder": s["folder"],

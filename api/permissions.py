@@ -15,3 +15,12 @@ def is_reviewer(conn, user_id):
     return conn.execute(
         "SELECT 1 FROM users u JOIN roles r ON r.id = u.role_id "
         "WHERE u.id = %s AND (u.is_admin OR r.name = 'manager')", (user_id,)).fetchone() is not None
+
+
+def pending_approval(conn, document_id):
+    """The id of the document's pending filing request, or None. Locks the document until the
+    transaction ends, so two requests at the same moment can't both create one."""
+    conn.execute("SELECT pg_advisory_xact_lock(1, %s)", (document_id,))
+    row = conn.execute("SELECT id FROM approvals WHERE document_id = %s AND status = 'pending' ORDER BY id LIMIT 1",
+                       (document_id,)).fetchone()
+    return row[0] if row else None
