@@ -1,4 +1,7 @@
+import os
+
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from auth import router
 from database import get_connection
@@ -37,3 +40,14 @@ app.include_router(admin_router)
 
 from upload import router as upload_router
 app.include_router(upload_router)
+
+
+# Which web addresses a browser may call the API from. Never "*": list each one.
+# The token travels in a header, not a cookie, so credentials stay off.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[o.strip().rstrip("/") for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip()],
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
+    expose_headers=["Content-Disposition", "Retry-After"],
+)

@@ -19,6 +19,10 @@ Then choose an admin: `sh scripts/make_admin.sh <username>`.
     sh scripts/share.sh off <document id>
 Sharing covers all versions of a document and stays after reloading the files.
 
+## Frontend address
+Browsers may call the API from http://localhost:3000 and http://localhost:5173. For other addresses set
+CORS_ORIGINS in .env (comma separated, no spaces), then run `sh scripts/setup.sh`.
+
 ## AI key
 Create a free key at aistudio.google.com and put it in .env: GEMINI_API_KEY=...
 Then run `sh scripts/setup.sh` again. Never put .env in Git.
