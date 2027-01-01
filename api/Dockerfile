@@ -9,5 +9,7 @@ RUN mkdir /models && chown nobody /models
 COPY requirements.txt constraints.txt ./
 RUN pip install --no-cache-dir -r requirements.txt -c constraints.txt
 COPY . .
+# uploaded files, kept in a Docker volume
+RUN mkdir /uploads && chown nobody /uploads
 USER nobody
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

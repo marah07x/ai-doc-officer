@@ -46,7 +46,7 @@ SEARCH = """
 WITH allowed AS (
     SELECT d.* FROM readable_documents(%(user)s) d
     WHERE d.status IN ('approved', 'issued')
-       OR (d.family LIKE 'cavt:%%' AND d.status IN ('draft', 'unknown'))
+       OR ((d.family LIKE 'cavt:%%' OR d.family LIKE 'upload:%%') AND d.status IN ('draft', 'unknown'))
 )
 SELECT c.document_id, c.page, c.content, c.ocr_confidence, d.title, d.status, d.version, d.doc_date, d.family,
        d.source, to_jsonb(d) ->> 'version_label' AS version_label,

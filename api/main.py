@@ -33,3 +33,7 @@ def health_db():
 
 from admin import router as admin_router
 app.include_router(admin_router)
+
+
+from upload import router as upload_router
+app.include_router(upload_router)

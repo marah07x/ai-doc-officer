@@ -11,3 +11,4 @@ GRANT SELECT ON cavt_sources, training_sources TO app_user;
 GRANT INSERT (name, name_ar), UPDATE (name, name_ar), DELETE ON departments TO app_user;
 GRANT UPDATE (department_id) ON users TO app_user;
 GRANT EXECUTE ON FUNCTION edit_document(INT, INT, INT, BOOLEAN, BOOLEAN) TO app_user;
+GRANT EXECUTE ON FUNCTION add_document(INT, TEXT, TEXT, TEXT, TEXT, INT, BOOLEAN, INT[], TEXT[], TEXT[]) TO app_user;

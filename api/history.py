@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse
 from psycopg.types.json import Jsonb
 
+import upload
 from access import add_departments
 from audit import log
 from auth import current_user
@@ -144,7 +145,8 @@ def original(conn, document_id):
         "LEFT JOIN training_sources t ON t.document_id = d.id WHERE d.id = %s", (document_id,)).fetchone()
     stored, cavt, training, digest = row
     path = Path(cavt or (DATA / "training" / training if training else stored)).resolve()
-    if not path.is_relative_to(DATA.resolve()) or not path.is_file():
+    allowed = (DATA.resolve(), upload.UPLOADS.resolve())
+    if not any(path.is_relative_to(f) for f in allowed) or not path.is_file():
         return None
     if training and sha256(path.read_bytes()).hexdigest() != digest:
         return None  # the file on disk is a newer version than this record
