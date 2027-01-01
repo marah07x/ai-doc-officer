@@ -1,6 +1,9 @@
 from audit import log
+import psycopg
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel
 
+from admin import admin_user
 from auth import current_user
 from database import get_connection
 
@@ -40,3 +43,37 @@ def get_document(document_id: int, user=Depends(current_user)):
         # same answer for "forbidden" and "does not exist"
         raise HTTPException(404, "Document not found")
     return document(row)
+
+
+class DocumentChange(BaseModel):
+    department_id: int | None = None  # leave out to keep it; null removes it
+    is_shared: bool | None = None
+
+
+@router.patch("/documents/{document_id}")
+def change_document(document_id: int, data: DocumentChange, user=Depends(admin_user)):
+    try:
+        with get_connection() as conn:
+            done = conn.execute(
+                "SELECT edit_document(%s, %s, %s, %s, %s)",
+                (user["id"], document_id, data.department_id,
+                 "department_id" in data.model_fields_set, data.is_shared)).fetchone()[0]
+            if done:
+                log(conn, user["username"], "document_changed",
+                    f"document {document_id} {data.model_dump(exclude_unset=True)}")
+                row = conn.execute(ALLOWED + " WHERE d.id = %s", (user["id"], document_id)).fetchone()
+    except psycopg.errors.ForeignKeyViolation:
+        raise HTTPException(422, "No such department")
+    if not done:
+        raise HTTPException(404, "Document not found")
+    return document(row)
+
+
+def add_departments(conn, citations):
+    """Each citation gets its document's department as it is now."""
+    rows = conn.execute(
+        "SELECT d.id, x.id, x.name, x.name_ar FROM documents d JOIN departments x ON x.id = d.department_id "
+        "WHERE d.id = ANY(%s)", ([c["document_id"] for c in citations],)).fetchall()
+    found = {r[0]: {"id": r[1], "name_en": r[2], "name_ar": r[3]} for r in rows}
+    for citation in citations:
+        citation["department"] = found.get(citation["document_id"])

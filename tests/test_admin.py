@@ -54,3 +54,29 @@ def test_moving_a_user_changes_what_they_read(client, boss, login, db):
     assert client.patch("/users/999", json={"department_id": None}, headers=boss).status_code == 404
     assert client.patch(f"/users/{sami}", json={}, headers=boss).status_code == 422
     assert sami in [u["id"] for u in client.get("/users", headers=boss).json()]
+
+
+def test_editing_a_document(client, boss, login, db):
+    doc = add_document(db, "Payroll", ["staff", "manager"], "text", dept="Finance")
+    path, headers = f"/documents/{doc}", login("sami")
+    assert client.patch(path, json={"is_shared": True}, headers=headers).status_code == 403
+    assert client.get(path, headers=headers).status_code == 404
+    assert client.patch(path, json={"is_shared": True}, headers=boss).json()["is_shared"] is True
+    assert client.get(path, headers=headers).status_code == 200
+    moved = client.patch(path, json={"department_id": department(db, "Team"), "is_shared": False}, headers=boss).json()
+    assert (moved["department"]["name_en"], moved["is_shared"]) == ("Team", False)
+    assert client.get(path, headers=headers).status_code == 200
+    kept = client.patch(path, json={}, headers=boss).json()
+    assert kept["department"]["name_en"] == "Team"
+    assert client.patch(path, json={"department_id": None}, headers=boss).json()["department"] is None
+    assert client.get(path, headers=headers).status_code == 404
+    assert client.patch(path, json={"department_id": 999}, headers=boss).status_code == 422
+    assert client.patch("/documents/999", json={"is_shared": True}, headers=boss).status_code == 404
+
+
+def test_citations_carry_the_department(client, login, db, prompts):
+    add_document(db, "Leave rules", ["staff"], "Annual leave is 14 days")
+    reply = client.post("/ask", json={"question": "annual leave days"}, headers=login("sami")).json()
+    assert reply["citations"][0]["department"]["name_en"] == "Team"
+    old = client.get(f"/conversations/{reply['conversation_id']}", headers=login("sami")).json()
+    assert old["messages"][0]["reply"]["citations"][0]["department"]["name_en"] == "Team"

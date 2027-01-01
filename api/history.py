@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse
 from psycopg.types.json import Jsonb
 
+from access import add_departments
 from audit import log
 from auth import current_user
 from database import get_connection
@@ -106,6 +107,7 @@ def conversation(conversation_id: int, user=Depends(current_user)):
         rows = conn.execute(
             "SELECT question, asked_at AT TIME ZONE 'UTC', reply FROM messages "
             "WHERE conversation_id = %s ORDER BY id", (conversation_id,)).fetchall()
+        add_departments(conn, [c for _, _, r in rows for c in r.get("citations", [])])
     return {"id": conversation_id, "title": title,
             "messages": [{"question": q, "asked_at": utc(at), "reply": r if visible(r, allowed) else None}
                          for q, at, r in rows]}
