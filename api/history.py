@@ -137,6 +137,28 @@ def pending_approvals(user=Depends(current_user)):
              "requested_by": who, "requested_at": utc(at)} for a, d, t, f, who, at in rows]
 
 
+@router.get("/approvals/history")
+def approval_history(user=Depends(current_user)):
+    """The last 50 filing requests on documents the user can read. Employees get only their own."""
+    columns = ("approval_id", "document_id", "title", "status", "suggested_folder", "final_folder",
+               "requested_by", "requested_at", "decided_by", "decided_at", "reason")
+    with get_connection() as conn:
+        everyone = is_reviewer(conn, user["id"])
+        rows = conn.execute(
+            "SELECT a.id, d.id, d.title, a.status, a.suggested_folder, a.final_folder, a.requested_by, "
+            "a.requested_at AT TIME ZONE 'UTC', a.decided_by, a.decided_at AT TIME ZONE 'UTC', a.reason "
+            "FROM approvals a JOIN documents d ON d.id = a.document_id "
+            "JOIN readable_documents(%s) mine ON mine.id = d.id "
+            "WHERE %s OR a.requested_by = %s "
+            "ORDER BY a.requested_at DESC NULLS LAST, a.id DESC LIMIT 50",
+            (user["id"], everyone, user["username"])).fetchall()
+    history = [dict(zip(columns, row)) for row in rows]
+    for item in history:
+        item["requested_at"] = utc(item["requested_at"])
+        item["decided_at"] = utc(item["decided_at"])
+    return history
+
+
 def original(conn, document_id):
     """Where the file is. The path always comes from our own records, never from the request."""
     row = conn.execute(
