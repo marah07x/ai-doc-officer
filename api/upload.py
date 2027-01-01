@@ -71,3 +71,24 @@ def upload_document(
     finally:
         if not saved:
             path.unlink(missing_ok=True)
+
+
+@router.delete("/documents/{document_id}", status_code=204)
+def delete_document(document_id: int, user=Depends(admin_user)):
+    try:
+        with get_connection() as conn:
+            stored = conn.execute("SELECT delete_upload(%s, %s)", (user["id"], document_id)).fetchone()[0]
+            if stored:
+                log(conn, user["username"], "document_deleted", document_id)
+            else:
+                exists = conn.execute(ALLOWED + " WHERE d.id = %s", (user["id"], document_id)).fetchone()
+    except psycopg.errors.ForeignKeyViolation:
+        raise HTTPException(409, "This document has an approval record and can't be deleted")
+    if not stored:
+        if exists:
+            raise HTTPException(409, "Only uploaded documents can be deleted")
+        raise HTTPException(404, "Document not found")
+    # after the database has committed, so a failed delete never loses the file
+    path = Path(stored)
+    if path.parent == UPLOADS:
+        path.unlink(missing_ok=True)

@@ -46,7 +46,7 @@ Arguments: folder, source (shared or diwan), roles allowed to read.
 ## Endpoints
 POST /login, GET /me, GET /documents, GET /documents/{id}, POST /ask,
 GET /pending, GET /follow-up, POST /documents/{id}/suggest-folder, POST /approvals, POST /approvals/{id}/decide
-GET and POST /departments, PATCH and DELETE /departments/{id}, GET /users, PATCH /users/{id}, PATCH /documents/{id}, POST /documents (changes are admin only)
+GET and POST /departments, PATCH and DELETE /departments/{id}, GET /users, PATCH /users/{id}, PATCH /documents/{id}, POST /documents, DELETE /documents/{id} for uploaded ones (changes are admin only)
 
 ## Security
 - After 5 failed logins, that username is blocked for 5 minutes (HTTP 429). Restarting the API clears this.

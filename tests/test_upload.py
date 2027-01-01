@@ -5,7 +5,7 @@ import docx
 import pytest
 
 import upload
-from conftest import department
+from conftest import add_document, department
 
 
 @pytest.fixture
@@ -57,3 +57,21 @@ def test_a_refused_upload_leaves_nothing_behind(client, boss, db, tmp_path, kwar
 
 def test_only_an_admin_may_upload(client, boss, login):
     assert send(client, login("sami")).status_code == 403
+
+
+def test_deleting_an_upload_removes_text_and_file(client, boss, login, db, tmp_path):
+    doc = send(client, boss, is_shared="true").json()["id"]
+    assert client.delete(f"/documents/{doc}", headers=login("sami")).status_code == 403
+    assert client.delete(f"/documents/{doc}", headers=boss).status_code == 204
+    assert list(tmp_path.iterdir()) == []
+    assert db.execute("SELECT count(*) FROM chunks WHERE document_id = %s", (doc,)).fetchone()[0] == 0
+    assert client.delete(f"/documents/{doc}", headers=boss).status_code == 404
+
+
+def test_loaded_and_approved_for_filing_documents_are_kept(client, boss, db, tmp_path):
+    loaded = add_document(db, "Loaded", ["staff"], "text")
+    assert client.delete(f"/documents/{loaded}", headers=boss).status_code == 409
+    doc = send(client, boss).json()["id"]
+    db.execute("INSERT INTO approvals (document_id, suggested_folder) VALUES (%s, 'x')", (doc,))
+    assert client.delete(f"/documents/{doc}", headers=boss).status_code == 409
+    assert len(list(tmp_path.iterdir())) == 1

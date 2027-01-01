@@ -12,3 +12,4 @@ GRANT INSERT (name, name_ar), UPDATE (name, name_ar), DELETE ON departments TO a
 GRANT UPDATE (department_id) ON users TO app_user;
 GRANT EXECUTE ON FUNCTION edit_document(INT, INT, INT, BOOLEAN, BOOLEAN) TO app_user;
 GRANT EXECUTE ON FUNCTION add_document(INT, TEXT, TEXT, TEXT, TEXT, INT, BOOLEAN, INT[], TEXT[], TEXT[]) TO app_user;
+GRANT EXECUTE ON FUNCTION delete_upload(INT, INT) TO app_user;
