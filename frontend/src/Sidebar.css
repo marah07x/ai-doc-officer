@@ -1,0 +1,525 @@
+/* The burgundy side menu. "inline-start" is left, and right in Arabic. */
+
+.sidebar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 280px;
+  height: 100%;
+  overflow: hidden;
+  color: #ffffff;
+  background: linear-gradient(var(--side-top), var(--side-end));
+  transition: width 200ms ease-out;
+}
+
+.sidebar.collapsed {
+  width: 76px;
+}
+
+/* Quiet rows like a list of text. Only one row has a soft highlight. */
+.sidebar :is(.side-row, .side-button, .side-delete, .side-link, .side-user) {
+  color: #ffffff;
+  background: none;
+  border-color: transparent;
+}
+
+.sidebar :is(.side-row, .side-button, .side-delete, .side-user):hover {
+  background: rgb(255 255 255 / 9%);
+}
+
+.sidebar > * > :focus-visible,
+.sidebar li :focus-visible,
+.sidebar [data-tour] :focus-visible {
+  outline-color: #ffffff;
+  outline-offset: -2px;
+}
+
+/* The thin line at the edge. The part you can click is wider. */
+.side-edge {
+  position: relative;
+  z-index: 5;
+  flex: none;
+  width: 1px;
+  cursor: pointer;
+  background: var(--line);
+  transition: background-color 140ms;
+}
+
+.side-edge::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: -4px -7px;
+  content: '';
+}
+
+.side-edge:hover {
+  background: var(--accent);
+  box-shadow: 0 0 0 0.5px var(--accent);
+}
+
+/* Top */
+
+.side-brand {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-block: 14px 8px;
+  padding-inline: 24px 12px;
+}
+
+.side-brand p {
+  line-height: 1.4;
+}
+
+.side-brand .logo {
+  margin-block: 6px 8px;
+}
+
+.side-brand .logo-text {
+  display: block;
+  font-size: 20px;
+}
+
+.side-brand span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--side-soft);
+}
+
+.side-button {
+  flex: none;
+  width: 44px;
+  padding: 0;
+}
+
+/* With .sources-toggle a pair: the same size, height, distance and look */
+@media (min-width: 900px) {
+  .side-button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    min-height: 36px;
+    margin-top: 4px;
+  }
+
+  .sidebar .side-button:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+
+  .sidebar .side-button:active {
+    background: color-mix(in srgb, currentColor 22%, transparent);
+  }
+
+  .side-button .bar {
+    transition: stroke-width 200ms;
+  }
+
+  .sidebar:not(.collapsed) .side-button .bar {
+    stroke-width: 4; /* the sidebar is open */
+  }
+
+  /* Closed: the button comes first, so it stays at the same height. */
+  .collapsed .side-button {
+    order: -1;
+    margin: 0 0 6px;
+  }
+}
+
+.side-nav,
+.side-nav > div {
+  display: grid;
+  flex: none;
+  gap: 1px;
+}
+
+.side-nav {
+  padding: 8px 10px 4px;
+}
+
+/* The pages for an admin */
+.side-nav > .side-admin {
+  margin-top: 10px;
+}
+
+.side-admin h2 {
+  padding: 0 12px 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--side-soft);
+}
+
+.collapsed .side-admin {
+  padding-top: 10px;
+  border-top: 1px solid rgb(255 255 255 / 14%);
+}
+
+.side-row {
+  gap: 12px;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 38px;
+  padding: 3px 12px;
+  font-size: 15px;
+  font-weight: 400;
+  text-align: start;
+  border-radius: 8px;
+}
+
+.sidebar .side-row[aria-current],
+.sidebar .side-row[aria-current]:hover {
+  font-weight: 500;
+  background: rgb(255 255 255 / 17%);
+}
+
+/* The number of documents to file, and of pending requests */
+.side-count {
+  flex: none;
+  min-width: 26px;
+  height: 26px;
+  margin-inline-start: auto;
+  padding-inline: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 26px;
+  color: #ffffff;
+  text-align: center;
+  background: rgb(255 255 255 / 12%); /* the row behind it gives the tint */
+  border-radius: 999px;
+}
+
+/* A new conversation is the main thing to do here. */
+.side-row[data-tour='new'] .icon {
+  box-sizing: content-box;
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.25; /* as thick as the other icons */
+  margin-inline: -4px;
+  padding: 6px;
+  color: #841c37;
+  background: #ffffff;
+  border-radius: 50%;
+}
+
+/* Conversations: the only part that scrolls */
+
+.side-history {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 14px 10px 8px;
+  overflow-y: auto;
+  scrollbar-color: rgb(255 255 255 / 35%) transparent;
+  scrollbar-width: thin;
+}
+
+.side-history h2 {
+  padding: 0 12px 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--side-soft);
+}
+
+.side-history li {
+  position: relative;
+}
+
+.side-history li + li {
+  margin-top: 1px;
+}
+
+/* The title uses the whole row. It only makes room for the delete button when
+   that button is there. */
+.side-history li:is(:hover, :has(:focus-visible)) .side-row,
+.side-history .side-row[aria-current] {
+  padding-inline-end: 42px;
+}
+
+.side-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  line-height: 28px; /* room for the tails of Arabic letters */
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A title in the other language still starts where the menu starts. */
+[dir='ltr'] .side-title {
+  text-align: left;
+}
+
+[dir='rtl'] .side-title {
+  text-align: right;
+}
+
+.side-delete {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 40px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 8px;
+  opacity: 0;
+}
+
+.side-delete .icon {
+  width: 18px;
+}
+
+li:hover > .side-delete,
+li:has(:focus-visible) > .side-delete,
+[aria-current] + .side-delete {
+  opacity: 1;
+}
+
+/* A touch screen has no hover, so the button is always there. */
+@media (hover: none) {
+  .sidebar .side-row {
+    min-height: 44px;
+  }
+
+  .side-history .side-row {
+    padding-inline-end: 42px;
+  }
+
+  .side-delete {
+    opacity: 1;
+  }
+}
+
+.side-note {
+  padding: 0 12px 6px;
+  font-size: 14px;
+  color: var(--side-soft);
+}
+
+.sidebar .side-link {
+  padding-inline: 0;
+  text-decoration: underline;
+}
+
+/* Bottom: the account, always in the same place */
+
+.side-bottom {
+  flex: none;
+  padding: 8px 10px;
+  border-top: 1px solid rgb(255 255 255 / 14%);
+}
+
+.side-user {
+  gap: 10px;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 48px;
+  padding: 4px 10px;
+  font-weight: 500;
+  text-align: start;
+}
+
+.side-user[aria-expanded='true'] {
+  background: rgb(255 255 255 / 12%);
+}
+
+.side-user .side-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.side-access {
+  display: block;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--side-soft);
+  text-overflow: ellipsis;
+}
+
+.side-user .icon {
+  width: 18px;
+  color: var(--side-soft);
+}
+
+.initial {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  line-height: 1;
+  color: #841c37;
+  background: #ffffff;
+  border-radius: 50%;
+}
+
+/* It lies over the page, so it also fits next to the collapsed menu. */
+.account-menu {
+  position: fixed;
+  inset-block-end: 72px;
+  inset-inline-start: 10px;
+  z-index: 35;
+  display: grid;
+  gap: 8px;
+  width: 260px;
+  padding: 10px;
+  color: var(--text);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-raised);
+  animation: menu-appear 140ms ease-out;
+}
+
+@keyframes menu-appear {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.account-menu .switches {
+  display: grid;
+}
+
+.account-menu .theme-switch button {
+  width: auto;
+}
+
+.side-logout {
+  justify-content: flex-start;
+  padding-inline: 12px;
+  font-weight: 400;
+  color: var(--text);
+  background: none;
+  border-color: transparent;
+}
+
+/* Collapsed: icons only. The names stay there for screen readers. */
+
+.collapsed .side-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.collapsed .side-brand {
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  padding: 18px 8px 4px;
+}
+
+.collapsed .side-brand .logo {
+  width: 52px;
+}
+
+.collapsed .side-brand .logo-text {
+  font-size: 17px;
+}
+
+.collapsed .side-row {
+  justify-content: center;
+}
+
+.collapsed .side-row {
+  padding-inline: 0;
+}
+
+.collapsed .side-user {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.collapsed .side-user .icon {
+  display: none;
+}
+
+/* A very low window: the menu itself scrolls, but the account stays. */
+@media (max-height: 540px) {
+  .sidebar {
+    overflow-y: auto;
+  }
+
+  .side-history {
+    flex: none;
+    max-height: 150px;
+  }
+
+  .collapsed .side-history {
+    padding: 0;
+  }
+
+  .side-bottom {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin-top: auto;
+    background: var(--side-end);
+  }
+}
+
+/* Small screens: a bar at the top opens the menu over the page */
+
+.top-bar,
+.side-backdrop {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .top-bar {
+    display: flex;
+    flex: none;
+    gap: 4px;
+    align-items: center;
+    padding: 4px 8px;
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .top-bar .logo {
+    width: 84px;
+  }
+
+  .top-bar .logo-text {
+    color: var(--accent);
+  }
+
+  .sidebar {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 30;
+    width: min(290px, 88vw);
+    visibility: hidden; /* also keeps the keyboard out of a closed menu */
+    transform: translateX(-100%);
+    transition:
+      transform 200ms ease-out,
+      visibility 200ms;
+  }
+
+  [dir='rtl'] .sidebar {
+    transform: translateX(100%);
+  }
+
+  .sidebar.open,
+  [dir='rtl'] .sidebar.open {
+    visibility: visible;
+    transform: none;
+    transition: transform 200ms ease-out; /* visible at once, for the focus */
+  }
+
+  .side-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 29;
+    display: block;
+    background: var(--dim);
+  }
+}

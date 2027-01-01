@@ -1,0 +1,612 @@
+/* All colors are here. Every other file only uses their names. */
+:root {
+  color-scheme: light;
+
+  --page: #f8f9fb;
+  --card: #ffffff;
+  --soft: #f2f4f7; /* a second surface */
+  --raised: #ffffff; /* dialogs and small messages */
+  --text: #1d2939;
+  --quiet: #475467;
+  --muted: #667085;
+  --line: #e4e7ec;
+  --box-line: #d0d5dd;
+  --control-line: #858d9d; /* dark enough to see the edge of a field */
+
+  --main: #841c37; /* behind white text */
+  --main-dark: #6e172e;
+  --accent: #841c37; /* burgundy text, icons and focus */
+  --tint: #f9eff2;
+  --tint-line: #ebd8de;
+  --tint-edge: #d9c5cc; /* around something that was picked */
+
+  --gray-button: #f1f3f5;
+  --gray-button-dark: #e5e7eb; /* under the mouse */
+
+  --side-top: #791e38;
+  --side-end: #58172c;
+  --side-soft: #ebd8de;
+
+  /* The triangles on the login page, dark to light */
+  --art-0: #40101f;
+  --art-1: #58172c;
+  --art-2: #6e172e;
+  --art-3: #841c37;
+  --art-4: #96294a;
+  --art-5: #a93d5d;
+
+  --success: #067647;
+  --success-soft: #ecfdf3;
+  --warning: #b54708;
+  --warning-text: #7a2e0e;
+  --warning-soft: #fef0c7;
+  --warning-line: #e6b04e;
+  --error: #b42318;
+  --info: #175cd3;
+  --info-soft: #eff8ff;
+
+  --shadow: 0 2px 8px rgb(29 41 57 / 6%);
+  --shadow-raised: 0 12px 32px rgb(29 41 57 / 18%);
+  --dim: rgb(29 41 57 / 45%);
+
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E"); /* in the color of --muted */
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --page: #141416;
+  --card: #1d1d21;
+  --soft: #25252a;
+  --raised: #2b2b31;
+  --text: #f2f2f4;
+  --quiet: #c1c1c8;
+  --muted: #a1a1aa;
+  --line: #38383f;
+  --box-line: #4a4a53;
+  --control-line: #7c7c87;
+
+  --main: #841c37;
+  --main-dark: #9b2645;
+  --accent: #e59aaf;
+  --tint: #3a1723;
+  --tint-line: #5a2536;
+  --tint-edge: #68404e;
+
+  --gray-button: #303036;
+  --gray-button-dark: #3d3d44;
+
+  --side-top: #40101f;
+  --side-end: #2b0c16;
+
+  --art-0: #230a12;
+  --art-1: #310e1a;
+  --art-2: #40101f;
+  --art-3: #58172c;
+  --art-4: #6e172e;
+  --art-5: #841c37;
+
+  --success: #75e0a7;
+  --success-soft: #10291d;
+  --warning: #fdb022;
+  --warning-text: #fedf89;
+  --warning-soft: #33260d;
+  --warning-line: #7a5a1a;
+  --error: #fda29b;
+  --info: #84caff;
+  --info-soft: #13253d;
+
+  --shadow: 0 2px 8px rgb(0 0 0 / 25%);
+  --shadow-raised: 0 12px 32px rgb(0 0 0 / 45%);
+  --dim: rgb(0 0 0 / 60%);
+
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E"); /* in the color of --muted */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font: 16px/1.6 'Inter', 'Noto Naskh Arabic', 'Segoe UI', Tahoma, sans-serif;
+  color: var(--text);
+  background: var(--page);
+  caret-color: var(--accent);
+  overflow-wrap: break-word;
+}
+
+/* Arabic letters need more room between the lines. */
+body:lang(ar) {
+  line-height: 1.8;
+}
+
+::selection {
+  color: #ffffff;
+  background: #841c37;
+}
+
+p,
+h1,
+h2,
+h3,
+ul,
+dl,
+dd,
+blockquote {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 28px;
+}
+
+h2 {
+  font-size: 20px;
+}
+
+h3 {
+  font-size: 16px;
+}
+
+strong {
+  font-weight: 600;
+}
+
+/* Buttons and fields */
+
+button,
+.button,
+input,
+textarea,
+select {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 6px 16px;
+  font: inherit;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--control-line);
+  border-radius: 10px;
+}
+
+input,
+select {
+  min-height: 48px;
+  padding-inline: 14px;
+}
+
+/* Our own arrow. The list that opens is still the one of the browser. */
+select {
+  padding-inline-end: 38px;
+  text-overflow: ellipsis;
+  background-image: var(--select-arrow);
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 18px;
+  appearance: none;
+}
+
+select:dir(rtl) {
+  background-position-x: left 12px;
+}
+
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+button,
+.button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+  color: var(--accent);
+  border-color: var(--accent);
+  cursor: pointer;
+  transition:
+    color 140ms,
+    background-color 140ms,
+    border-color 140ms,
+    opacity 140ms;
+}
+
+button:hover {
+  background: var(--tint);
+}
+
+.primary,
+.danger {
+  padding-inline: 24px;
+  color: #ffffff;
+  text-decoration: none;
+  background: var(--main);
+  border-color: var(--main);
+}
+
+.primary:hover,
+.primary:active {
+  background: var(--main-dark);
+}
+
+.danger,
+.danger:hover {
+  background: #b42318;
+  border-color: #b42318;
+}
+
+/* A button that should not ask for attention. */
+.quiet-button,
+.link-button,
+.icon-button {
+  color: var(--quiet);
+  background: none;
+  border-color: transparent;
+}
+
+.quiet-button:hover,
+.icon-button:hover {
+  color: var(--accent);
+}
+
+.link-button {
+  padding-inline: 4px;
+  color: var(--accent);
+}
+
+.link-button:hover {
+  text-decoration: underline;
+  background: none;
+}
+
+.icon-button {
+  flex: none;
+  width: 44px;
+  padding: 0;
+}
+
+button:disabled,
+button:disabled:hover {
+  color: var(--muted);
+  background: var(--soft);
+  border-color: var(--line);
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.icon {
+  flex: none;
+}
+
+/* Arrows and panels point the other way in Arabic. */
+[dir='rtl'] :is(.icon-panel, .icon-logOut, .icon-backward, .icon-open) {
+  transform: scaleX(-1);
+}
+
+/* The CAVT logo: always 100px wide, never stretched */
+
+.logo {
+  display: block;
+  width: 100px;
+  height: auto;
+}
+
+.logo-text {
+  letter-spacing: 0.04em;
+}
+
+/* Fields with a label */
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+label {
+  font-weight: 500;
+}
+
+.field-box {
+  position: relative;
+}
+
+.field-box input {
+  width: 100%;
+}
+
+.field-box .icon-button {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 2px;
+}
+
+.field-box:has(.icon-button) input {
+  padding-inline-end: 48px;
+}
+
+[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+.field-error {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  font-size: 15px;
+  color: var(--error);
+}
+
+.field-error .icon {
+  margin-top: 3px;
+}
+
+/* The language and light/dark switches */
+
+.switches {
+  display: flex;
+  gap: 8px;
+}
+
+.switch {
+  display: grid;
+  flex: 1;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  padding: 3px;
+  background: var(--soft);
+  border-radius: 10px;
+}
+
+.switch button {
+  min-height: 38px;
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--quiet);
+  background: none;
+  border: 0;
+  border-radius: 7px;
+}
+
+.switch button[aria-pressed='true'] {
+  font-weight: 500;
+  color: #841c37;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(29 41 57 / 18%);
+}
+
+/* White is too bright on a dark page. The edge shows which one is selected. */
+[data-theme='dark'] .switch button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--gray-button-dark);
+  box-shadow: inset 0 0 0 1px var(--control-line);
+}
+
+.theme-switch {
+  flex: none;
+}
+
+.theme-switch button {
+  width: 40px;
+  padding: 0;
+}
+
+/* Messages */
+
+.warning {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  width: fit-content;
+  padding: 10px 14px;
+  font-weight: 500;
+  color: var(--warning-text);
+  background: var(--warning-soft);
+  border: 1px solid var(--warning-line);
+  border-radius: 10px;
+}
+
+.warning .icon {
+  margin-top: 3px;
+  color: var(--warning);
+}
+
+.waiting,
+.note {
+  color: var(--quiet);
+}
+
+.note {
+  font-size: 15px;
+}
+
+/* Status labels: the word is always there, the color only helps. */
+
+.status {
+  display: inline-block;
+  flex: none;
+  padding: 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--quiet);
+  white-space: nowrap;
+  background: var(--soft);
+  border-radius: 6px;
+}
+
+.status-approved {
+  color: var(--success);
+  background: var(--success-soft);
+}
+
+.status-issued,
+.status-overridden {
+  color: var(--info);
+  background: var(--info-soft);
+}
+
+.status-rejected {
+  color: var(--error);
+  background: color-mix(in srgb, var(--error) 12%, var(--card));
+}
+
+.status-draft,
+.status-pending {
+  color: var(--warning-text);
+  background: var(--warning-soft);
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  font-size: 14px;
+  color: var(--quiet);
+}
+
+blockquote:dir(rtl) {
+  line-height: 1.85;
+}
+
+.first-lines {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lines);
+  line-clamp: var(--lines);
+}
+
+.one-line {
+  white-space: nowrap;
+}
+
+/* Read aloud by screen readers, but not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A small message at the top, where it never covers the question box */
+
+.toast-place {
+  position: fixed;
+  inset-block-start: 16px;
+  inset-inline: 0;
+  z-index: 40;
+  width: fit-content;
+  margin-inline: auto;
+}
+
+/* Next to the page title and the button in the corner, not over them */
+@media (min-width: 900px) {
+  .toast-place {
+    margin-inline-end: 60px;
+  }
+}
+
+.toast {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  max-width: calc(100vw - 48px);
+  padding: 4px 6px;
+  padding-inline-start: 14px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow-raised);
+  animation: appear 180ms ease-out;
+}
+
+.toast > .icon {
+  color: var(--success);
+}
+
+.toast > .icon-error {
+  color: var(--error);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* Only for us, with fake data. */
+.examples {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  align-self: flex-end;
+  width: fit-content;
+  margin-inline-start: auto;
+  padding: 4px 8px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.examples select {
+  min-height: 24px;
+  padding: 0 4px;
+  color: inherit;
+  background: var(--page);
+  border-color: transparent;
+  appearance: auto;
+}
+
+/* The side menu and the page next to it. Each part scrolls by itself. */
+
+.app {
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.page-area {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+@media (max-width: 899px) {
+  .app {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  *::backdrop {
+    transition: none !important;
+    animation: none !important;
+  }
+}

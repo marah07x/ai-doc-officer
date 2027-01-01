@@ -1,0 +1,699 @@
+/* The Documents page. The colors are the ones of index.css, so the cards are
+   pure white in the light theme and dark in the dark theme.
+   Cards have a radius of 12px, and everything inside them 8px. */
+
+/* Arabic letters need more room between the lines. */
+.page.dp-page:lang(ar) :is(h2, h3) {
+  line-height: 1.6;
+}
+
+.page.dp-page:lang(ar) {
+  line-height: 1.7;
+}
+
+/* Hidden texts for a screen reader are placed inside these. Without it they make
+   the whole window scroll. */
+.dp-scroll,
+.dp-detail-panel {
+  position: relative;
+}
+
+/* Three numbers that also choose what the list shows.
+   Only the border says which one is selected. */
+
+.dp-page .dp-overview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(92px, auto);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.dp-page .dp-card {
+  position: relative;
+  gap: 12px;
+  align-items: flex-start; /* the numbers stay level when a label wraps */
+  justify-content: space-between;
+  padding: 16px 20px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--quiet);
+  text-align: start;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  transition-duration: 160ms;
+}
+
+.dp-page .dp-card:hover {
+  background: var(--card);
+  border-color: var(--box-line);
+}
+
+.dp-page .dp-card[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+
+.dp-card > span {
+  min-width: 0;
+}
+
+.dp-card strong {
+  display: block;
+  font-size: 30px;
+  line-height: 1.2;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.dp-card-icon {
+  display: grid;
+  flex: none;
+  align-self: center;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+}
+
+.dp-card-icon.is-burgundy {
+  color: var(--accent);
+  background: var(--tint);
+}
+
+.dp-card-icon.is-amber {
+  color: var(--warning);
+  background: var(--warning-soft);
+}
+
+.dp-card-icon.is-blue {
+  color: var(--info);
+  background: var(--info-soft);
+}
+
+.dp-card-icon.is-gray {
+  color: var(--muted);
+  background: var(--soft);
+}
+
+/* The list, and the cards of the open document next to it */
+
+.dp-workspace {
+  --list-column: minmax(300px, 0.85fr);
+  --detail-column: minmax(0, 1.35fr);
+
+  display: grid;
+  grid-template-columns: var(--list-column) var(--detail-column);
+  gap: 16px;
+  align-items: start;
+  font-size: 14px;
+}
+
+.dp-workspace button {
+  min-height: 36px;
+  font-size: 13px;
+  border-radius: 8px;
+  transition-duration: 160ms;
+}
+
+.dp-panel {
+  min-width: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.dp-list {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.dp-loading {
+  min-height: 200px;
+  padding: 16px;
+}
+
+.dp-list-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: none;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dp-list h2 {
+  font-size: 16px;
+}
+
+.dp-count {
+  display: inline-block;
+  min-width: 24px;
+  margin-inline-start: 4px;
+  padding: 0 8px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--quiet);
+  text-align: center;
+  background: var(--soft);
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The search and the filter on one line, when there is room */
+.dp-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dp-tools .field {
+  position: relative; /* for its hidden label */
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+.dp-workspace .dp-tools select {
+  padding-inline: 10px 26px;
+  background-position-x: right 6px;
+}
+
+.dp-workspace .dp-tools select:dir(rtl) {
+  background-position-x: left 6px;
+}
+
+/* 38px high, with the border */
+.dp-search {
+  display: flex;
+  flex: 1 1 180px;
+  min-width: 0;
+  gap: 8px;
+  align-items: center;
+  padding-inline: 12px 2px;
+  color: var(--muted);
+  border: 1px solid var(--control-line);
+  border-radius: 8px;
+  transition: border-color 160ms;
+}
+
+.dp-search:focus-within {
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
+}
+
+.dp-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0;
+  font-size: 14px;
+  background: none;
+  border: 0;
+  outline: 0;
+}
+
+.dp-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.dp-search .icon-button {
+  width: 32px;
+  min-height: 32px;
+}
+
+.dp-search .icon-button:focus-visible {
+  outline-offset: -2px;
+}
+
+.dp-workspace .field {
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--quiet);
+}
+
+.dp-workspace .field select {
+  width: 100%;
+  min-height: 38px;
+  padding-block: 0;
+  font-size: 14px;
+  border-radius: 8px;
+}
+
+.dp-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 8px;
+  overflow-y: auto;
+  scrollbar-color: var(--box-line) transparent;
+  scrollbar-width: thin;
+}
+
+/* The link past the rows. It only shows with the focus, over the first row, so
+   nothing moves. */
+.dp-skip {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 0;
+}
+
+.dp-skip a {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 4px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--card);
+  border-radius: 8px;
+}
+
+.dp-skip a:not(:focus) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.dp-page .dp-item {
+  gap: 12px;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 76px;
+  padding: 8px 12px;
+  font-weight: 400;
+  color: var(--text);
+  text-align: start;
+  background: none;
+  border-color: transparent;
+}
+
+.dp-scroll li + li {
+  margin-top: 4px;
+}
+
+.dp-page .dp-item:hover {
+  background: var(--soft);
+}
+
+.dp-page .dp-item:focus-visible {
+  outline-offset: -2px;
+}
+
+.dp-page .dp-item[aria-current] {
+  background: var(--tint);
+  border-color: var(--tint-line);
+}
+
+/* The arrow always has its place, so a title does not wrap again on a click. */
+.dp-item > .icon {
+  color: var(--accent);
+  visibility: hidden;
+}
+
+.dp-item[aria-current] > .icon {
+  visibility: visible;
+}
+
+[dir='rtl'] .dp-item > .icon {
+  transform: scaleX(-1);
+}
+
+.dp-file-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.dp-item[aria-current] .dp-file-icon {
+  color: var(--accent);
+  border-color: var(--tint-line);
+}
+
+.dp-item-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dp-item-title {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* An Arabic title, also when the page is in English */
+.dp-item-title bdi:dir(rtl) {
+  line-height: 1.8;
+}
+
+.dp-details-heading bdi:dir(rtl) {
+  line-height: 1.6;
+}
+
+.dp-item-note {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--quiet);
+}
+
+/* The status: a dot and the word */
+
+.document-status {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--quiet);
+}
+
+:is(.dp-item-note, .document-status):lang(ar) {
+  line-height: 1.7;
+}
+
+.document-status::before {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  content: '';
+  background: currentColor;
+  border-radius: 50%;
+}
+
+.document-status.is-amber {
+  color: var(--warning);
+}
+
+.document-status.is-blue {
+  color: var(--info);
+}
+
+.document-status.is-green {
+  color: var(--success);
+}
+
+.document-status.is-red {
+  color: var(--error);
+}
+
+/* The document */
+
+.dp-detail-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+  outline: 0;
+}
+
+/* After the skip link */
+.dp-detail-panel:focus-visible {
+  outline: 2px solid var(--accent);
+  border-radius: 12px;
+}
+
+.dp-details {
+  padding: 16px 20px;
+}
+
+.dp-details-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.dp-details-heading h2 {
+  flex: 1 1 120px;
+  min-width: 0;
+  font-size: 18px;
+}
+
+.dp-details-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--accent);
+  background: var(--tint);
+  border-radius: 8px;
+}
+
+.dp-page .dp-open {
+  padding-inline: 12px;
+  color: var(--quiet);
+  border-color: var(--box-line);
+}
+
+.dp-metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  padding-top: 12px;
+  font-size: 13px;
+  border-top: 1px solid var(--line);
+}
+
+.dp-metadata > div {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.dp-metadata dt {
+  flex: none;
+  color: var(--quiet);
+}
+
+.dp-metadata dd {
+  min-width: 0;
+}
+
+/* An admin has more fields, so this is closer together. The AI button must fit on
+   a laptop, also with a bookmarks bar. */
+.dp-details:has(.ad-document-access) .dp-details-heading {
+  margin-bottom: 8px;
+}
+
+.dp-details:has(.ad-document-access) + .ai-panel .ai-body {
+  gap: 12px;
+}
+
+@keyframes dp-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.dp-details .field-error {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.dp-empty {
+  padding: 32px 20px;
+  color: var(--quiet);
+  text-align: center;
+}
+
+@media (min-width: 900px) {
+  /* In a low window the page scrolls, see below for a higher one. */
+  .dp-list {
+    height: 400px;
+  }
+}
+
+/* The page does not scroll: the list and the document get the height that is
+   left, and each one scrolls by itself when it is too long. */
+@media (min-width: 900px) and (min-height: 541px) {
+  .dp-page:not(.lt-page) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .dp-page:not(.lt-page) > :not(dialog) {
+    flex: none;
+    width: 100%;
+  }
+
+  .dp-page:not(.lt-page) > .dp-workspace {
+    flex: 1;
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .dp-list {
+    height: 100%;
+  }
+
+  /* On the Documents page the scrollbar has its own column of 12px, after the gap.
+     So the cards keep their width and stay below the ones above them. The space
+     comes from the side of the page: 28px of the 48px. */
+  .dp-page:not(.lt-page, .ap-page) {
+    padding-inline-end: 20px;
+  }
+
+  .dp-page:not(.lt-page, .ap-page) > :not(dialog) {
+    width: min(100% - 28px, 1160px);
+    max-width: none;
+    margin-inline: max(0px, (100% - 1188px) / 2) auto;
+  }
+
+  .dp-page:not(.lt-page, .ap-page) > .dp-workspace {
+    grid-template-columns: var(--list-column) var(--detail-column) 12px;
+    width: min(100%, 1188px);
+  }
+
+  .dp-page:not(.ap-page) .dp-detail-panel {
+    grid-template-columns: subgrid;
+    grid-column: 2 / -1;
+    max-height: 100%;
+    overflow: hidden auto; /* never to the side */
+    scrollbar-color: var(--box-line) transparent;
+    scrollbar-width: thin;
+  }
+
+  .dp-page:not(.ap-page) .dp-detail-panel > * {
+    grid-column: 1;
+  }
+}
+
+@media (max-width: 1200px) {
+  .dp-workspace {
+    --list-column: minmax(280px, 0.85fr);
+    --detail-column: minmax(0, 1.2fr);
+  }
+}
+
+/* The icon stays at the top, so the label has the whole width. */
+@media (max-width: 1100px) {
+  .dp-page .dp-card {
+    padding: 16px;
+  }
+
+  .dp-card-icon {
+    position: absolute;
+    inset-block-start: 12px;
+    inset-inline-end: 12px;
+  }
+}
+
+@media (max-width: 899px) {
+  /* One part at a time, like the other pages */
+  .dp-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dp-page.has-open :is(.dp-overview, .dp-list),
+  .dp-page:not(.has-open) .dp-detail-panel {
+    display: none;
+  }
+
+  /* The list scrolls with the page. */
+  .dp-list {
+    height: auto;
+  }
+
+  .dp-scroll {
+    overflow: visible;
+  }
+
+  .dp-page .back-button {
+    justify-self: start;
+  }
+}
+
+/* Big enough for a finger. With 16px, an iPhone does not zoom in on a field. */
+@media (max-width: 899px), (pointer: coarse) {
+  .dp-workspace button,
+  .dp-search input,
+  .dp-workspace .field select {
+    min-height: 44px;
+  }
+
+  .dp-search input,
+  .dp-workspace .field select {
+    font-size: 16px;
+  }
+
+  .dp-search .icon-button {
+    width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 600px) {
+  .dp-page .dp-overview {
+    gap: 8px;
+  }
+
+  .dp-page .dp-card {
+    padding: 12px;
+    font-size: 13px;
+  }
+
+  .dp-page .dp-card-icon {
+    width: 20px;
+    height: 20px;
+    background: none;
+  }
+
+  /* The title has the whole width. The button goes below it and the status. */
+  .dp-details {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 12px;
+    align-items: center;
+    padding: 16px;
+  }
+
+  .dp-details > * {
+    grid-column: 1 / -1;
+  }
+
+  .dp-details > .dp-details-heading {
+    display: contents;
+  }
+
+  .dp-metadata {
+    order: 1;
+    margin-top: 12px;
+  }
+
+  .dp-details .dp-open {
+    grid-column: 1 / -1;
+    order: 2;
+    justify-self: start;
+    margin-top: 12px;
+  }
+
+  .dp-metadata ~ * {
+    order: 3;
+  }
+}
+
+/* No room for a long number and an icon */
+@media (max-width: 359px) {
+  .dp-card-icon {
+    display: none;
+  }
+}

@@ -1,0 +1,143 @@
+dialog {
+  width: min(640px, calc(100vw - 32px));
+  max-height: calc(100dvh - 64px);
+  padding: 0;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-raised);
+}
+
+dialog::backdrop {
+  background: var(--dim);
+}
+
+dialog[open] {
+  animation: dialog-in 180ms ease-out;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.dialog-content {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 66px);
+  padding: 20px;
+}
+
+.dialog-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+/* Questions before something that cannot be undone */
+
+.small-dialog {
+  width: min(440px, calc(100vw - 32px));
+}
+
+.dialog-quote {
+  margin: 12px 0;
+  padding: 10px 14px;
+  background: var(--soft);
+  border-radius: 8px;
+}
+
+/* A question that is not about one thing with a name */
+.small-dialog h2 + p {
+  margin-top: 8px;
+}
+
+/* Why a request is rejected */
+.reason-field {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 12px;
+  font-size: 15px;
+}
+
+.reason-field textarea {
+  width: 100%;
+  min-height: 76px;
+  padding: 10px 14px;
+  font-size: 16px;
+  resize: vertical;
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+/* On a phone the two buttons are equally wide: next to each other, or below each
+   other when a text needs more than half. */
+@media (max-width: 600px) {
+  .dialog-actions {
+    gap: 12px;
+  }
+
+  .dialog-actions button {
+    flex: 1 1 auto;
+    min-width: calc(50% - 6px);
+  }
+}
+
+/* The searched words in a text */
+
+mark {
+  color: inherit;
+  background: var(--tint-line);
+  border-radius: 3px;
+}
+
+/* Original file */
+
+.file-dialog {
+  width: min(960px, calc(100vw - 32px));
+  height: calc(100dvh - 64px);
+}
+
+.file-dialog .dialog-content {
+  height: 100%;
+  padding: 12px;
+}
+
+.file-dialog h2 {
+  padding-inline-start: 8px;
+  font-size: 18px;
+}
+
+.file-dialog [role='status'] {
+  padding-inline: 8px;
+}
+
+.file-dialog iframe {
+  flex: 1;
+  width: 100%;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.file-download {
+  display: grid;
+  flex: 1;
+  gap: 16px;
+  place-content: center;
+  place-items: center;
+  padding: 16px;
+  text-align: center;
+}

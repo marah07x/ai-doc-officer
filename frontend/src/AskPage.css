@@ -1,0 +1,1571 @@
+/* The chat and, on a big screen, the sources next to it. */
+
+.ask-page {
+  --ask-text: #182230;
+  --ask-quiet: #64748b;
+  --ask-control: #475569;
+  --ask-control-hover: #334155;
+  --ask-hover: #edeff2;
+  --ask-line: #dde1e6;
+  --ask-accent: #861c3d;
+  --ask-tint: #f3e8ec; /* the question and the citations */
+  --ask-tint-hover: #ead4dd;
+  --ask-box-line: #d1d5db;
+  --ask-box-hover: #f1f5f9;
+  --ask-send: #861c3d;
+  --ask-send-hover: #701733;
+  --ask-send-off: #c49aa8;
+
+  position: relative;
+  display: flex;
+  height: 100%;
+}
+
+[data-theme='dark'] .ask-page {
+  --ask-text: var(--text);
+  --ask-quiet: var(--quiet);
+  --ask-control: var(--quiet);
+  --ask-control-hover: var(--text);
+  --ask-hover: var(--raised);
+  --ask-line: var(--box-line);
+  --ask-accent: var(--accent);
+  --ask-tint: var(--tint);
+  --ask-tint-hover: var(--tint-line);
+  --ask-box-line: var(--box-line);
+  --ask-box-hover: var(--raised);
+  --ask-send: var(--main);
+  --ask-send-hover: var(--main-dark);
+  --ask-send-off: var(--raised);
+}
+
+.ask-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.chat {
+  position: relative; /* keeps hidden words inside, or the page can scroll */
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-color: var(--box-line) transparent;
+  scrollbar-gutter: stable; /* a scrollbar does not move the chat */
+  scrollbar-width: thin;
+}
+
+.chat-column,
+.composer-area {
+  width: 100%;
+  max-width: 800px; /* with the space at both sides */
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+/* Before the first question, everything is in the middle. */
+
+.empty-chat .chat {
+  flex: 0 1 auto;
+  margin-top: auto;
+}
+
+.empty-chat .composer-area {
+  margin-bottom: auto;
+  padding-block: 0 16px;
+}
+
+/* In a chat, the last question can always reach the top of the screen: there is
+   at least one screen of space for it and its answer. */
+
+.ask-main:not(.empty-chat) .chat {
+  container-type: size;
+}
+
+.ask-main:not(.empty-chat) .chat-column {
+  padding-top: 24px;
+}
+
+.greeting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: 16px 32px;
+  text-align: center;
+}
+
+.greeting .mini-assistant {
+  width: 72px;
+  height: auto;
+  margin: 0 0 16px;
+}
+
+.greeting h1 {
+  max-width: 100%;
+  margin-bottom: 8px;
+  font-size: 32px;
+  line-height: 1.3;
+  color: var(--ask-text);
+  overflow-wrap: anywhere;
+}
+
+/* Never for Arabic letters: they are joined. */
+.greeting h1:lang(en) {
+  letter-spacing: -0.5px;
+}
+
+.greeting h1 bdi:dir(rtl) {
+  letter-spacing: 0;
+}
+
+.greeting p {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ask-quiet);
+}
+
+/* Below the greeting, for a user who only sees shared documents */
+.no-department {
+  max-width: 60ch;
+  margin: -20px auto 32px;
+  color: var(--quiet);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* One question and its answer */
+
+.message {
+  scroll-margin-top: 24px;
+}
+
+.message + .message {
+  margin-top: 32px;
+}
+
+.message:last-child {
+  min-height: calc(100cqh - 24px);
+  padding-bottom: 24px;
+}
+
+.question-line {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-end;
+  margin-bottom: 24px;
+}
+
+.question-bubble {
+  max-width: 85%;
+  padding: 12px 16px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ask-text);
+  white-space: pre-wrap;
+  background: var(--ask-tint);
+  border-radius: 16px;
+}
+
+.reply-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+}
+
+.reply-content > * + * {
+  margin-top: 16px;
+}
+
+.reply > .mini-assistant {
+  position: relative; /* above the text while it glides to its place */
+  z-index: 1;
+  display: block;
+  margin-top: 14px;
+}
+
+/* The robot reads before the waiting text. It is the same robot that goes below
+   the answer later. */
+.reply.is-waiting {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.reply.is-waiting > .mini-assistant {
+  order: -1;
+  margin-top: 0;
+}
+
+.reply.is-waiting > .reply-content {
+  position: absolute; /* empty, but it stays here for screen readers */
+}
+
+.reply-status {
+  color: var(--quiet);
+}
+
+.still-waiting {
+  animation: line-in 400ms ease-out;
+}
+
+@keyframes line-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The answer is plain text on the page. */
+.answer {
+  width: 100%;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--ask-text);
+}
+
+.answer > * + * {
+  margin-top: 12px;
+}
+
+.answer h2 {
+  font-size: 21px;
+}
+
+.answer h3 {
+  font-size: 18px;
+}
+
+.answer > * + :is(h2, h3) {
+  margin-top: 30px;
+}
+
+.answer > :is(h2, h3) + * {
+  margin-top: 10px;
+}
+
+.answer li {
+  display: flex;
+  gap: 10px;
+}
+
+.answer li + li {
+  margin-top: 8px;
+}
+
+.answer .depth-1 {
+  margin-inline-start: 28px;
+}
+
+.answer .depth-2 {
+  margin-inline-start: 56px;
+}
+
+.answer .mark {
+  flex: none;
+  min-width: 18px;
+  color: var(--quiet);
+}
+
+.answer blockquote {
+  padding-inline-start: 16px;
+  color: var(--quiet);
+  border-inline-start: 1px solid var(--control-line);
+}
+
+/* A wide table scrolls by itself, not the whole page. */
+.answer-table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.answer table {
+  width: 100%;
+  line-height: 1.6;
+  border-collapse: collapse;
+}
+
+.answer :is(th, td) {
+  padding: 10px 16px;
+  text-align: start;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+
+.answer :is(th, td):first-child {
+  padding-inline-start: 0;
+}
+
+.answer th {
+  font-weight: 600;
+  white-space: nowrap;
+  border-color: var(--control-line);
+}
+
+.answer td.short {
+  white-space: nowrap;
+}
+
+/* A new answer writes itself (see writeAnswer.js). */
+.answer.writing {
+  overflow-y: clip;
+  cursor: pointer;
+}
+
+.answer.writing :is(.word, .citation) {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.answer.writing .on {
+  pointer-events: auto;
+  opacity: 1;
+  animation: line-in 320ms ease-out;
+}
+
+/* Here already, but only seen when the answer is complete */
+.reply-content > .later {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* A citation in the text. The clickable part is bigger than what you see. */
+.citation {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  min-height: 20px;
+  margin-inline: 0 1px;
+  padding: 0 5px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  vertical-align: middle;
+  color: var(--ask-accent);
+  background: var(--ask-tint);
+  border: 0;
+  border-radius: 5px;
+}
+
+.citation + .citation {
+  margin-inline-start: 2px;
+}
+
+.citation::after {
+  position: absolute;
+  inset: -8px -5px;
+  content: '';
+}
+
+.citation:hover {
+  background: var(--ask-tint-hover);
+}
+
+/* This source is open now. */
+.citation[aria-pressed='true'] {
+  color: #ffffff;
+  background: var(--main);
+}
+
+/* Quiet buttons */
+
+.answer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-inline: -8px; /* the first icon starts where the text starts */
+}
+
+.answer-actions button {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  color: var(--ask-quiet);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+}
+
+.answer-actions button:hover {
+  color: var(--ask-control-hover);
+  background: var(--ask-hover);
+}
+
+.answer-actions .icon {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.75px;
+}
+
+.actions-line {
+  width: 1px;
+  height: 16px;
+  margin-inline: 4px;
+  background: var(--ask-line);
+}
+
+.answer-actions .sources-button {
+  gap: 6px;
+  width: auto;
+  padding: 0 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ask-control);
+}
+
+.answer-actions .sources-button[aria-expanded='true'] {
+  color: var(--ask-accent);
+}
+
+/* It points to the side where the sources open, and back when they are open. */
+.sources-button .icon-forward {
+  width: 12px;
+  height: 12px;
+}
+
+[dir='ltr'] > .sources-button[aria-expanded='true'] .icon-forward,
+[dir='rtl'] > .sources-button[aria-expanded='false'] .icon-forward {
+  transform: scaleX(-1);
+}
+
+.retry {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+  color: #ffffff;
+  background: #861c3d;
+  border: 0;
+  border-radius: 8px;
+}
+
+.retry:hover {
+  background: #701733;
+}
+
+.retry .icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* A small line about the voice, under the buttons */
+.reply-content > .reading-note {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--quiet);
+}
+
+/* The sentence that is read aloud now (see useReadAloud.js) */
+@property --reading {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+.reply {
+  --reading: color-mix(in srgb, var(--accent) 13%, transparent);
+}
+
+::highlight(reading) {
+  background-color: var(--reading);
+}
+
+/* The name of a button with only an icon, for the mouse and the keyboard.
+   Screen readers get the same name from the button itself. */
+.ask-page [data-tip] {
+  position: relative;
+}
+
+.ask-page [data-tip]::after {
+  position: absolute;
+  inset-block-end: calc(100% + 6px);
+  left: 50%;
+  z-index: 10;
+  display: none;
+  padding: 4px 10px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--page);
+  white-space: nowrap;
+  pointer-events: none;
+  content: attr(data-tip);
+  background: var(--text);
+  border-radius: 8px;
+  transform: translateX(-50%);
+}
+
+@media (hover: hover) {
+  .ask-page [data-tip]:hover::after {
+    display: block;
+  }
+}
+
+.ask-page [data-tip]:focus-visible::after {
+  display: block;
+}
+
+/* At the start of a line there is no room to its other side. */
+.ask-page .add-file::after {
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+  transform: none;
+}
+
+/* An added file, in the question box and above its question */
+.added-file {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 6px 12px;
+  font-size: 15px;
+  background: var(--soft);
+  border-radius: 10px;
+}
+
+.question-line .added-file {
+  align-self: flex-end;
+}
+
+.added-file bdi {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.added-file .icon {
+  color: var(--accent);
+}
+
+/* Messages */
+
+.chat :is(.warning, .error-box, .no-access) {
+  font-size: 17px;
+}
+
+.error-box,
+.no-access {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.error-box {
+  color: var(--error);
+}
+
+.no-access {
+  color: var(--quiet);
+}
+
+:is(.error-box, .no-access) .icon {
+  margin-top: 3px;
+}
+
+/* The question box */
+
+.composer-area {
+  position: relative;
+  width: calc(100% - var(--scrollbar, 0px)); /* as wide as the chat above it */
+  margin-inline: max(0px, (100% - var(--scrollbar, 0px) - 800px) / 2) auto;
+  padding-block: 8px 16px;
+}
+
+.composer {
+  --row: 24px; /* one row of text, see fitBox in Composer.jsx */
+  --button: 36px;
+
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  max-width: 800px;
+  min-height: 56px;
+  padding: 8px;
+  cursor: text;
+  background: var(--card);
+  border: 1px solid var(--ask-box-line);
+  border-radius: 16px;
+  transition: border-color 150ms ease;
+}
+
+.composer:focus-within {
+  border-color: var(--ask-accent);
+}
+
+/* On the empty page the greeting does not move when the box grows, if there is
+   room below the box. */
+@media (min-height: 700px) {
+  .empty-chat .composer {
+    margin-bottom: calc(-1 * var(--grown, 0px));
+  }
+}
+
+.question-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.composer:not(:has(.add-file)) .question-field {
+  padding-inline-start: 8px;
+}
+
+.composer textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 4px 0;
+  overflow-y: auto;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ask-text);
+  resize: none;
+  background: none;
+  border: 0;
+  outline: 0; /* the box around it shows the focus */
+  scrollbar-width: thin;
+}
+
+.composer textarea::placeholder {
+  color: var(--ask-quiet);
+}
+
+.composer textarea:placeholder-shown {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* With one row of text, the buttons are around the text: + is before it. */
+.composer-row {
+  display: contents;
+}
+
+.composer .add-file {
+  order: -1;
+}
+
+.composer-space {
+  flex: 1;
+  pointer-events: none;
+}
+
+.composer:not(.tall) .composer-space {
+  display: none;
+}
+
+/* With more text, the buttons have their own row below it. */
+.composer.tall {
+  flex-wrap: wrap;
+}
+
+.composer.tall .question-field {
+  flex-basis: 100%;
+  padding-inline: 8px;
+}
+
+.composer.tall textarea {
+  scrollbar-gutter: stable; /* a scrollbar does not push the words */
+}
+
+.composer.tall .composer-row {
+  display: flex;
+  flex: 1 1 100%;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.composer button {
+  flex: none;
+  width: var(--button);
+  height: var(--button);
+  min-height: var(--button);
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+}
+
+.composer button .icon {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.75px;
+}
+
+.composer :is(.add-file, .microphone, .added-file button) {
+  color: var(--ask-control);
+  background: none;
+}
+
+.composer :is(.add-file, .microphone, .added-file button):hover {
+  background: var(--ask-box-hover);
+}
+
+.composer .primary {
+  background: var(--ask-send);
+  border-radius: 10px;
+  transition: background-color 150ms ease;
+}
+
+.composer .primary:hover {
+  background: var(--ask-send-hover);
+}
+
+.composer .added-file {
+  min-width: 0;
+  min-height: 36px;
+  padding-block: 0;
+  padding-inline-end: 4px;
+}
+
+.composer .added-file bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.composer .added-file button {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+}
+
+.composer .added-file button .icon {
+  width: 16px;
+  height: 16px;
+  color: inherit;
+}
+
+/* A problem with the file or the microphone, just above the box */
+.composer-area > .field-error {
+  margin: 0 0 6px;
+  padding-inline: 8px;
+}
+
+.empty-chat .composer-area > .field-error {
+  margin-top: -30px; /* the space below the greeting */
+}
+
+/* Listening: a solid button with a soft, slow pulse */
+.composer .microphone[aria-pressed='true'],
+.composer .microphone[aria-pressed='true']:hover {
+  color: #ffffff;
+  background: var(--main);
+  animation: listening 2600ms ease-out infinite;
+}
+
+@keyframes listening {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  70%,
+  to {
+    box-shadow: 0 0 0 7px transparent; /* it stays inside the box */
+  }
+}
+
+/* Nothing to send yet: a lighter burgundy */
+.composer .primary:disabled,
+.composer .primary:disabled:hover {
+  color: #ffffff;
+  background: var(--ask-send-off);
+}
+
+/* In the dark theme it is gray, because a dark burgundy looks like it works. */
+[data-theme='dark'] .composer .primary:disabled {
+  color: var(--control-line);
+}
+
+/* On the empty page it uses the space under the box, so the box does not move. */
+.composer-note {
+  margin-bottom: -20px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--quiet);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.ask-main:not(.empty-chat) .composer-note {
+  margin-block: 8px 0;
+}
+
+.letters-left {
+  font-size: 14px;
+  color: var(--quiet);
+}
+
+.to-latest {
+  position: absolute;
+  inset-block-end: calc(100% + 4px);
+  inset-inline-start: calc(50% - 22px);
+  background: var(--card);
+  border-color: var(--box-line);
+  border-radius: 50%;
+}
+
+/* Sources */
+
+/* The fake examples leave room for the button in the corner. */
+.examples {
+  margin-inline-end: 56px;
+}
+
+/* The button in the corner. It stays in its place when the panel opens. With
+   .side-button in Sidebar.css it is a pair. */
+.sources-toggle {
+  position: absolute;
+  inset-block-start: 18px;
+  inset-inline-end: 12px;
+  z-index: 22;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+  color: var(--quiet);
+  background: none;
+  border-color: transparent;
+  border-radius: 10px;
+}
+
+.sources-toggle:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.sources-toggle:active {
+  background: color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.sources-toggle:focus-visible {
+  outline-color: currentColor;
+  outline-offset: -2px;
+}
+
+.sources-toggle .bar {
+  transition: stroke-width 200ms;
+}
+
+.sources-toggle[aria-expanded='true'] .bar {
+  stroke-width: 4;
+}
+
+[dir='rtl'] .sources-toggle .icon {
+  transform: scaleX(-1);
+}
+
+.sources,
+.sources-toggle {
+  --panel: #ffffff;
+  --panel-text: #182230;
+  --panel-quiet: #475569;
+  --panel-muted: #64748b;
+  --panel-line: #e2e8f0;
+  --source-line: #cbd5e1; /* around a source */
+  --panel-accent: #861c3d;
+  --panel-hover: #f1f5f9;
+  --panel-tint: #f9edf1; /* behind the icon, and the button under the mouse */
+  --panel-pressed: #f3e8ec;
+  --evidence: #f8f1f4;
+  --evidence-text: #334155;
+  --evidence-mark: #eedae2;
+  --evidence-mark-text: #861c3d;
+  --approved: #15803d;
+  --approved-soft: #ecfdf3;
+  --draft: #92400e;
+  --draft-soft: #fff4db;
+  --status: #edf0f3; /* superseded, or not stated */
+  --open-line: #d9bfc9;
+  --version-card: #f6f7f9;
+}
+
+[data-theme='dark'] :is(.sources, .sources-toggle) {
+  --panel: #1d1d21;
+  --panel-text: #f1f5f9;
+  --panel-quiet: #cbd5e1;
+  --panel-muted: #94a3b8;
+  --panel-line: #38383f;
+  --source-line: #38383f;
+  --panel-accent: #e6a4b9;
+  --panel-hover: #25252a;
+  --panel-tint: #38252e;
+  --panel-pressed: #30242d;
+  --evidence: #30242d;
+  --evidence-text: #e2e8f0;
+  --evidence-mark: #513241;
+  --evidence-mark-text: #f1b8ca;
+  --approved: #86efac;
+  --approved-soft: #17362b;
+  --draft: #fcd38d;
+  --draft-soft: #352b1c;
+  --status: #25252a;
+  --open-line: #684452;
+  --version-card: #25252a;
+}
+
+.sources {
+  flex: none;
+  width: 400px;
+  max-width: 100%;
+  overflow: clip;
+  color: var(--panel-text);
+  background: var(--panel);
+  animation: sources-open 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sources.closing {
+  width: 0;
+  animation: sources-close 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes sources-open {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes sources-close {
+  from {
+    width: 400px;
+  }
+}
+
+/* Always full size, so the words do not move while the panel opens. */
+.sources-inner {
+  display: flex;
+  flex-direction: column;
+  width: 400px;
+  max-width: 100vw;
+  height: 100%;
+  min-height: 0;
+  border-inline-start: 1px solid var(--panel-line);
+}
+
+/* The button in the corner is at the end of this line. */
+.sources-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  padding: 16px;
+  border-bottom: 1px solid var(--panel-line);
+}
+
+.sources-head h2 {
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.sources-head h2 span {
+  font-weight: 400;
+  color: var(--panel-muted);
+}
+
+.sources-head .icon-button {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .sources-toggle[aria-expanded='true'] {
+    inset-block-start: 16px;
+    inset-inline-end: 16px;
+    width: 32px;
+    min-height: 32px;
+    color: var(--panel-quiet);
+    border: 0;
+    border-radius: 6px;
+    transition: background-color 150ms ease;
+  }
+
+  .sources-toggle[aria-expanded='true']:hover {
+    background: var(--panel-hover);
+  }
+
+  .sources-toggle[aria-expanded='true']:focus-visible {
+    outline-color: var(--panel-accent);
+    outline-offset: 2px;
+  }
+}
+
+.sources-list {
+  position: relative; /* keeps hidden words inside, or the page can scroll */
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+[data-theme='dark'] .sources-list {
+  scrollbar-color: var(--panel-line) transparent;
+}
+
+/* Much more space between two sources than inside one */
+.sources-content {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  width: 100%;
+  min-height: 0;
+  padding: 16px;
+}
+
+/* One source: what the answer says, and the document below it */
+.source {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sources :focus-visible {
+  outline-color: var(--panel-accent);
+}
+
+/* The focus is on the whole source, but only its card shows it. */
+.source:focus-visible {
+  outline: 0;
+}
+
+.source:focus-visible .source-card {
+  outline: 2px solid var(--panel-accent);
+  outline-offset: 2px;
+}
+
+.sources:focus {
+  outline: 0;
+}
+
+/* These are as wide as the panel, so outside of them there is no room. */
+.sources-list:focus-visible,
+.other-versions summary:focus-visible {
+  outline-offset: -2px;
+}
+
+.source-label {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--panel-muted);
+}
+
+.answer-text {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.source-card {
+  width: 100%;
+  overflow-wrap: anywhere;
+  background: var(--panel);
+  border: 1px solid var(--source-line);
+  border-radius: 12px;
+  transition: border-color 150ms ease;
+}
+
+/* The source that was clicked, when there are more */
+.source.picked .source-card {
+  border-color: var(--panel-accent);
+}
+
+.source-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-bottom: 1px solid var(--panel-line);
+}
+
+/* On a very small screen a long status goes below the title. */
+.source-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.source-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: var(--panel-accent);
+  background: var(--panel-tint);
+  border-radius: 8px;
+}
+
+.source-icon .icon {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.75px;
+}
+
+.source-name {
+  flex: 1 1 110px;
+  min-width: 0;
+}
+
+.source-name h3 {
+  font-size: 14px;
+  line-height: 1.5;
+  text-wrap: wrap;
+}
+
+.source-name p {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--panel-muted);
+}
+
+.sources .status {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  border-radius: 6px;
+}
+
+.sources .status-approved {
+  color: var(--approved);
+  background: var(--approved-soft);
+}
+
+.sources .status-draft {
+  color: var(--draft);
+  background: var(--draft-soft);
+}
+
+.sources :is(.status-superseded, .status-other) {
+  color: var(--panel-quiet);
+  background: var(--status);
+}
+
+.source-details {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--panel-muted);
+}
+
+.source-evidence {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+
+.source-evidence blockquote {
+  padding: 12px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--evidence-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--evidence);
+  border-radius: 8px;
+}
+
+.source-evidence mark {
+  padding-inline: 2px;
+  font-weight: 500;
+  color: var(--evidence-mark-text);
+  background: var(--evidence-mark);
+  border-radius: 3px;
+}
+
+/* Show more */
+.source-evidence .quiet-button {
+  align-self: flex-start;
+  min-height: 28px;
+  margin-block-start: -4px;
+  margin-inline-start: -8px;
+  padding: 0 8px;
+  font-size: 13px;
+  color: var(--panel-accent);
+  border: 0;
+  border-radius: 6px;
+}
+
+.source-evidence .quiet-button:hover {
+  background: var(--panel-tint);
+}
+
+/* Who sees the document, and its folder: on one line when there is room */
+.source-access {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--panel-muted);
+}
+
+.source-access p {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  min-height: 20px;
+}
+
+.source-access span {
+  min-width: 0;
+}
+
+/* Arabic letters need more room between the lines. */
+:is(.source-name p, .source-details, .source-access):lang(ar) {
+  line-height: 1.7;
+}
+
+.source-access .icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.75px;
+}
+
+.source-evidence .open-original {
+  width: 100%;
+  min-height: 40px;
+  margin-top: 4px;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: var(--panel-accent);
+  background: var(--panel);
+  border-color: var(--open-line);
+  border-radius: 8px;
+}
+
+.source-evidence .open-original:hover {
+  background: var(--panel-tint);
+  border-color: var(--panel-accent);
+}
+
+.source-evidence .open-original:active {
+  background: var(--panel-pressed);
+}
+
+.open-original .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.sources button {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+/* Closed at first */
+.other-versions {
+  border-top: 1px solid var(--panel-line);
+}
+
+.other-versions summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  padding: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  list-style: none;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.other-versions summary::-webkit-details-marker {
+  display: none;
+}
+
+.other-versions summary:hover {
+  background: var(--panel-hover);
+}
+
+.other-versions summary .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--panel-muted);
+  transition: transform 200ms;
+}
+
+.other-versions[open] summary .icon {
+  transform: rotate(180deg);
+}
+
+.other-versions-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 16px 16px;
+}
+
+.other-versions-body > p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--panel-muted);
+}
+
+.other-versions ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.other-versions li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 12px;
+  overflow-wrap: anywhere;
+  background: var(--version-card);
+  border-radius: 8px;
+}
+
+.other-versions li > .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--panel-quiet);
+}
+
+.other-version {
+  flex: 1 1 110px;
+  min-width: 0;
+}
+
+.other-version h3 {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-wrap: wrap;
+}
+
+/* A little darker: this card is not white. */
+.other-version .source-details {
+  color: var(--panel-quiet);
+}
+
+/* In the dark theme the card has the same color as the label. */
+[data-theme='dark'] .other-versions li :is(.status-superseded, .status-other) {
+  background: var(--panel);
+}
+
+/* Big enough for a finger. The clickable part of a citation is bigger than what
+   you see. */
+@media (max-width: 600px), (pointer: coarse) {
+  .composer {
+    --button: 44px;
+
+    min-height: 62px;
+  }
+
+  .composer .added-file button {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+
+  .answer-actions {
+    margin-inline: -14px;
+  }
+
+  .answer-actions button {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+
+  .retry {
+    min-height: 44px;
+  }
+
+  .citation::after {
+    inset-block: -12px;
+  }
+
+  .source-evidence :is(.open-original, .quiet-button) {
+    min-height: 44px;
+  }
+
+  /* Bigger than what you see */
+  .sources-toggle::after {
+    position: absolute;
+    inset: -6px;
+    content: '';
+  }
+}
+
+/* On a smaller screen the panel covers a part of the chat. */
+@media (max-width: 1279px) {
+  .sources,
+  .sources.closing {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: 21;
+    width: 400px;
+    animation: drawer 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  [dir='rtl'] .sources {
+    --away: -100%;
+  }
+
+  .sources.closing {
+    transform: translateX(var(--away, 100%));
+    animation-name: drawer-close;
+    animation-duration: 240ms;
+  }
+
+  .sources-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 19;
+    background: var(--dim);
+  }
+
+  /* A line of its own for the button in the corner, so it never covers the chat */
+  .ask-main:not(.empty-chat) .chat {
+    margin-top: 62px;
+  }
+
+  .ask-main:not(.empty-chat) .chat-column {
+    padding-top: 0;
+  }
+
+  .message {
+    scroll-margin-top: 0;
+  }
+
+  .message:last-child {
+    min-height: 100cqh;
+  }
+}
+
+/* With a top bar, the button is in that bar. */
+@media (max-width: 899px) {
+  .sources-toggle {
+    inset-block-start: -45px;
+  }
+
+  .ask-main:not(.empty-chat) .chat {
+    margin-top: 0;
+  }
+
+  .ask-main:not(.empty-chat) .chat-column {
+    padding-top: 24px;
+  }
+
+  .message {
+    scroll-margin-top: 24px;
+  }
+
+  .message:last-child {
+    min-height: calc(100cqh - 24px);
+  }
+}
+
+@keyframes drawer {
+  from {
+    transform: translateX(var(--away, 100%));
+  }
+}
+
+@keyframes drawer-close {
+  from {
+    transform: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .chat-column,
+  .composer-area {
+    padding-inline: 16px;
+  }
+
+  .composer-area {
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+
+  .greeting {
+    padding-bottom: 24px;
+  }
+
+  .greeting .mini-assistant {
+    width: 60px;
+  }
+
+  .greeting h1 {
+    font-size: 26px;
+  }
+
+  .greeting p {
+    font-size: 14px;
+  }
+
+  .no-department {
+    margin: -12px auto 24px;
+  }
+
+  .empty-chat .composer-area > .field-error {
+    margin-top: -24px;
+  }
+
+  .answer {
+    font-size: 15px;
+  }
+
+  .composer {
+    border-radius: 14px;
+  }
+
+  .question-bubble {
+    max-width: 90%;
+  }
+
+  .sources,
+  .sources.closing {
+    position: fixed;
+    width: 100%;
+  }
+
+  .sources-inner {
+    width: 100%;
+    border: 0;
+  }
+
+  .sources-head {
+    padding-block: 9px;
+  }
+
+  .sources-head .icon-button {
+    display: grid;
+    place-items: center;
+    margin-inline-end: -12px; /* the icon itself ends where the text ends */
+    color: var(--panel-quiet);
+    border-radius: 6px;
+  }
+
+  .sources-head .icon-button:hover {
+    background: var(--panel-hover);
+  }
+
+  .sources-toggle[aria-expanded='true'] {
+    visibility: hidden;
+  }
+}

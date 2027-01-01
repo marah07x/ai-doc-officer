@@ -1,0 +1,136 @@
+/* Documents, filing approvals and pending letters. The place of the heading and
+   the content is only set here, so it is the same on every page. */
+
+.page {
+  position: relative; /* for the fake examples and hidden labels */
+  height: 100%;
+  padding: 24px 48px;
+  overflow-y: auto;
+  scrollbar-color: var(--box-line) transparent;
+  scrollbar-gutter: stable; /* a scrollbar does not move the page */
+  scrollbar-width: thin;
+}
+
+.page > * {
+  max-width: 1160px;
+  margin-inline: auto;
+}
+
+/* Above the heading, without moving it */
+.page > .examples {
+  position: absolute;
+  top: 0;
+  right: 16px;
+}
+
+[dir='rtl'] .page > .examples {
+  right: auto;
+  left: 16px;
+}
+
+.page > h1 {
+  font-size: 28px;
+  line-height: 1.3;
+  letter-spacing: -0.5px;
+}
+
+.page > h1:lang(ar) {
+  letter-spacing: 0;
+}
+
+.page-help {
+  margin-block: 8px 20px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--quiet);
+}
+
+.page > .warning,
+.page > button {
+  display: flex;
+  margin-inline: max(0px, (100% - 1160px) / 2) auto;
+}
+
+.page > button {
+  margin-top: 16px;
+}
+
+.empty,
+.load-error {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 24px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.load-error p {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--error);
+}
+
+/* A list with the details next to it */
+
+.back-button {
+  display: none;
+}
+
+/* What is known about a document, and the folder menu */
+
+.facts {
+  display: grid;
+  gap: 6px;
+  margin-block: 12px;
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 12px;
+}
+
+.facts dt {
+  color: var(--quiet);
+}
+
+.folder-select {
+  display: grid;
+  gap: 4px;
+  font-size: 15px;
+}
+
+.folder-select select {
+  min-width: 220px;
+  font-weight: 400;
+}
+
+@media (max-width: 899px) {
+  .page {
+    padding: 20px 24px 32px;
+  }
+
+  .back-button {
+    display: inline-flex;
+    margin-inline-start: -8px;
+    padding-inline: 8px;
+  }
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding-inline: 16px;
+  }
+
+  .facts > div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .folder-select select {
+    width: 100%;
+  }
+}

@@ -1,0 +1,630 @@
+/* The pages for an admin: Employees, Departments and Upload, and the access
+   fields of a document. The heading, panels, fields and counts look like the
+   Documents page: those styles are in DocumentsPage.css. */
+
+.ad-page .ad-card {
+  display: block;
+}
+
+.ad-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ad-head h2 {
+  font-size: 16px;
+}
+
+.ad-head .dp-search {
+  flex: 0 1 280px;
+}
+
+.ad-state {
+  padding: 20px;
+}
+
+.ad-state .load-error {
+  padding: 0;
+  border: 0;
+}
+
+/* One line of a list */
+
+.ad-row {
+  display: grid;
+  gap: 4px 16px;
+  align-items: center;
+  min-height: 54px;
+  padding: 8px 20px;
+}
+
+.ad-card li + li {
+  border-top: 1px solid var(--line);
+}
+
+.ad-row strong,
+.ad-file strong {
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.ad-note {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+/* Employees */
+
+.ad-employees {
+  --badge: #eef0f3;
+  --badge-text: #344054;
+  --badge-admin: #f5e8ed;
+  --field-line: #8c93a2; /* the softest gray that still shows the edge of a field */
+}
+
+:root[data-theme='dark'] .ad-employees {
+  --badge: var(--gray-button);
+  --badge-text: var(--text);
+  --badge-admin: var(--tint);
+  --field-line: var(--control-line);
+}
+
+.ad-employees .ad-head {
+  border-bottom: 2px solid var(--main);
+}
+
+.ad-total {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--quiet);
+}
+
+.ad-total strong {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--accent); /* in the light theme the same as --main */
+  font-variant-numeric: tabular-nums;
+}
+
+.ad-badge {
+  display: inline-block;
+  padding: 5px 9px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--badge-text);
+  background: var(--badge);
+  border-radius: 6px;
+}
+
+.ad-badge.is-admin {
+  color: var(--accent);
+  background: var(--badge-admin);
+}
+
+/* The names of the columns, and the rows below them: about 32%, 28% and 40%.
+   The department shares its 40% with the buttons. */
+.ad-columns,
+.ad-person {
+  grid-template-columns:
+    minmax(0, 32fr) minmax(0, 28fr) calc(40% - 176px)
+    160px;
+}
+
+.ad-person {
+  min-height: 57px; /* with the line between two rows */
+  transition: background-color 160ms;
+}
+
+.ad-person:hover {
+  background: var(--soft);
+}
+
+/* Inside the round corners of the card */
+.ad-person:last-child {
+  border-radius: 0 0 11px 11px;
+}
+
+.dp-workspace.ad-employees .ad-person select {
+  min-height: 40px;
+  padding-inline: 12px 34px;
+  background-position-x: right 10px;
+  border-color: var(--field-line);
+}
+
+.dp-workspace.ad-employees .ad-person select:dir(rtl) {
+  background-position-x: left 10px;
+}
+
+.dp-workspace.ad-employees .ad-person:hover select {
+  border-color: var(--control-line);
+}
+
+/* No department */
+.ad-person select:has(option[value='']:checked) {
+  color: var(--quiet);
+}
+
+.ad-person option {
+  color: var(--text);
+}
+
+.ad-columns {
+  display: grid;
+  gap: 16px;
+  align-items: center;
+  min-height: 38px;
+  padding-inline: 20px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--quiet);
+  background: var(--soft);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Below the field it is about */
+.ad-person > :is(.field-error, .ad-before) {
+  grid-column: 3 / -1;
+}
+
+/* Where the person was before a change that is not saved yet. In the page it comes
+   before the buttons, so it is also heard first. */
+.ad-before {
+  display: flex;
+  grid-row: 2;
+  gap: 6px;
+  align-items: flex-start;
+  padding-bottom: 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--quiet);
+}
+
+.ad-before.is-warning {
+  color: var(--warning);
+}
+
+.ad-before .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+
+.ad-page .field-error,
+.ad-access .field-error {
+  font-size: 14px;
+}
+
+/* Buttons */
+
+.ad-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.ad-actions button {
+  min-height: 38px;
+  padding-inline: 12px;
+  font-size: 14px;
+  border-radius: 8px;
+}
+
+/* As wide with the word as with the spinner */
+.ad-actions .primary {
+  min-width: 80px;
+  padding-inline: 16px;
+}
+
+.ad-actions .icon-spinner,
+.ad-reading .icon {
+  animation: dp-turn 900ms linear infinite;
+}
+
+.dp-workspace .ad-delete,
+.dp-workspace .ad-delete:hover {
+  color: var(--error);
+}
+
+.ad-delete:hover {
+  background: color-mix(in srgb, var(--error) 8%, var(--card));
+}
+
+/* Departments */
+
+.ad-head .ad-add {
+  min-height: 38px;
+  font-size: 14px;
+  border-radius: 8px;
+}
+
+.ad-department {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.ad-department > div:first-child {
+  display: grid;
+  justify-items: start;
+}
+
+/* The two names and the buttons, in the place of the row */
+.ad-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  gap: 8px 16px;
+  align-items: end;
+  padding: 16px 20px;
+  background: var(--soft);
+}
+
+.ad-head + .ad-form {
+  border-bottom: 1px solid var(--line);
+}
+
+.ad-form > .field-error {
+  grid-column: 1 / -1;
+}
+
+.ad-page .field input:not([type='checkbox']) {
+  width: 100%;
+  min-height: 38px;
+  padding-block: 0;
+  font-size: 14px;
+  border-radius: 8px;
+}
+
+/* Who can open a document */
+
+.ad-document-access {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.ad-document-access h3 {
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ad-access {
+  display: grid;
+  gap: 4px;
+}
+
+.ad-access-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: flex-end;
+}
+
+.ad-access-fields .field {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+/* The label next to the field */
+.dp-workspace .ad-document-access .field {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.ad-check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 38px;
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.ad-check input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--main);
+}
+
+.ad-check:has(:disabled) {
+  color: var(--muted);
+  cursor: default;
+}
+
+/* As high with the buttons as without them, so nothing below it moves */
+.ad-access-result {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 38px;
+}
+
+.ad-access-result p {
+  display: flex;
+  flex: 1 1 0;
+  gap: 6px;
+  align-items: center;
+  min-width: 140px;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.ad-access-result .ad-warning {
+  color: var(--warning);
+}
+
+.ad-warning .icon {
+  width: 18px;
+}
+
+/* Upload: the file, and what to know about it */
+
+.ad-upload {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+}
+
+.ad-upload > div {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  padding: 20px;
+}
+
+.ad-upload > .ad-upload-file {
+  gap: 8px;
+  border-inline-end: 1px solid var(--line);
+}
+
+.ad-upload-file h2 {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ad-upload .switch {
+  width: fit-content;
+  min-width: 240px;
+}
+
+.ad-upload .switch button {
+  font-size: 14px;
+}
+
+.ad-drop {
+  display: grid;
+  gap: 10px;
+  place-content: center;
+  justify-items: center;
+  min-height: 230px;
+  padding: 20px;
+  text-align: center;
+  border: 1.5px dashed var(--control-line);
+  border-radius: 8px;
+}
+
+.ad-drop .icon {
+  width: 26px;
+  height: 26px;
+  color: var(--muted);
+}
+
+.is-over {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+
+.ad-drop.is-wrong {
+  border-color: var(--error);
+}
+
+.dp-workspace .ad-browse {
+  min-height: 38px;
+  padding-inline: 16px;
+  font-size: 14px;
+  border-radius: 8px;
+}
+
+.ad-file {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+}
+
+.ad-file > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.ad-chosen {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.ad-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+}
+
+.ad-foot > :first-child {
+  flex: 1 1 0;
+  min-width: 200px;
+}
+
+.ad-reading {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--quiet);
+}
+
+/* After the upload */
+
+.ad-page .ad-done {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 20px;
+}
+
+.ad-done h2 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 500;
+  outline: 0;
+}
+
+.ad-done h2 .icon {
+  color: var(--success);
+}
+
+/* Big enough for a finger. With 16px, an iPhone does not zoom in on a field. */
+@media (max-width: 899px), (pointer: coarse) {
+  .ad-actions button,
+  .ad-head .ad-add,
+  .dp-workspace .ad-browse,
+  .ad-check,
+  .ad-access-result {
+    min-height: 44px;
+  }
+
+  .ad-page .field input:not([type='checkbox']) {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .dp-workspace.ad-employees .ad-person select {
+    min-height: 44px;
+  }
+}
+
+/* The list of employees looks at the width of its own card: with the sidebar open, a
+   window of 900px has less room than one of 800px. */
+.ad-employees {
+  container-type: inline-size;
+}
+
+@container (max-width: 920px) {
+  .ad-columns,
+  .ad-person {
+    grid-template-columns:
+      minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.5fr)
+      160px;
+  }
+}
+
+/* Not enough room for four columns */
+@container (max-width: 620px) {
+  .ad-columns {
+    display: none;
+  }
+
+  .ad-person {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    padding-block: 12px;
+  }
+
+  .ad-person > :is(.field, .ad-actions, .field-error, .ad-before) {
+    grid-column: 1 / -1;
+  }
+
+  .ad-before {
+    grid-row: auto;
+    padding-bottom: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .ad-head,
+  .ad-row,
+  .ad-form,
+  .ad-foot,
+  .ad-state,
+  .ad-upload > div {
+    padding-inline: 16px;
+  }
+
+  .ad-head .dp-search {
+    flex: 1 1 100%;
+  }
+
+  .ad-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .ad-department .ad-actions {
+    gap: 0;
+  }
+
+  /* An error stays next to the names, above the buttons. */
+  .ad-form > .ad-actions {
+    order: 1;
+  }
+
+  /* Next to each other, or below each other when a text needs more room. */
+  .ad-done .ad-actions {
+    flex-wrap: wrap;
+  }
+
+  .ad-done .ad-actions button {
+    flex: 1 1 auto;
+    white-space: nowrap;
+  }
+
+  .ad-upload {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ad-upload > .ad-upload-file {
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .ad-drop {
+    min-height: 190px;
+  }
+
+  .ad-foot > :first-child:not(:empty) {
+    flex-basis: 100%;
+  }
+
+  .ad-foot > :first-child:empty {
+    display: none;
+  }
+
+  .ad-foot .ad-actions {
+    width: 100%;
+  }
+
+  .ad-foot .primary {
+    flex: 1;
+  }
+}

@@ -1,0 +1,563 @@
+/* The Filing approvals page. The list and the panels look like the Documents
+   page: those styles are in DocumentsPage.css. Here is only what differs. */
+
+.ap-page :is(.empty, .load-error) {
+  font-size: 14px;
+}
+
+.ap-page .load-error button {
+  font-size: 13px;
+  border-radius: 8px;
+}
+
+/* No pending requests. */
+
+.ap-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  padding: 40px 24px;
+  text-align: center;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.ap-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  color: var(--accent);
+  background: var(--tint);
+  border-radius: 50%;
+}
+
+.ap-empty-icon .icon {
+  width: 28px;
+  height: 28px;
+}
+
+.ap-empty h2 {
+  font-size: 18px;
+}
+
+.ap-empty h2:lang(ar) {
+  font-size: 19px;
+}
+
+.ap-empty p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--quiet);
+}
+
+.ap-empty p:lang(ar) {
+  font-size: 16px;
+}
+
+.ap-empty button {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 8px;
+}
+
+/* Pending and History. They look like the language switch. */
+.ap-tabs {
+  margin-bottom: 16px;
+}
+
+.ap-tabs .switch {
+  width: fit-content;
+  min-width: 240px;
+}
+
+/* Why a decision was not possible */
+.ap-message {
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+/* The list stays below the message when the history fails. */
+.ap-page .load-error:has(+ .dp-workspace) {
+  margin-bottom: 16px;
+}
+
+/* Both panels are as high as what is in them. */
+.ap-page .dp-list {
+  height: auto;
+}
+
+.ap-page .dp-scroll {
+  flex: 0 1 auto;
+}
+
+.ap-page .dp-scroll li + li {
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+/* A long folder path wraps inside its row. */
+.ap-page .dp-item-text {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+
+/* One request: only the middle scrolls, so the decision is always in view. */
+
+.ap-details {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ap-header {
+  display: flex;
+  flex: none;
+  gap: 12px;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ap-header > div {
+  min-width: 0;
+}
+
+.ap-header h2 {
+  font-size: 18px;
+}
+
+.ap-header bdi:dir(rtl) {
+  line-height: 1.6;
+}
+
+.ap-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-height: 0;
+  padding: 16px 20px;
+  overflow-y: auto;
+  scrollbar-color: var(--box-line) transparent;
+  scrollbar-width: thin;
+}
+
+/* No gap for an empty part. It is not hidden, because then a screen reader can
+   miss the next message. */
+.ap-outcome:empty,
+.ap-progress:empty {
+  position: absolute;
+}
+
+.ap-notice {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 12px 16px;
+  border-radius: 8px;
+}
+
+.ap-notice > span {
+  min-width: 0;
+}
+
+.ap-notice strong {
+  display: block;
+  font-weight: 500;
+}
+
+.ap-notice.is-blue {
+  color: var(--info);
+  background: var(--info-soft);
+}
+
+.ap-notice.is-green {
+  color: var(--success);
+  background: var(--success-soft);
+}
+
+.ap-notice.is-red {
+  color: var(--error);
+  background: color-mix(in srgb, var(--error) 8%, var(--card));
+}
+
+.ap-section h3 {
+  margin-bottom: 8px;
+  font-size: 16px;
+}
+
+.ap-section bdi:dir(rtl) {
+  line-height: 1.8;
+}
+
+.ap-folder {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.ap-folder > div {
+  min-width: 0;
+}
+
+.ap-folder p {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.ap-folder .ap-folder-path,
+.ap-folder-path {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.ap-folder-path strong {
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* With a button at the end, which goes below the path when there is no room */
+.ap-folder:has(> button) {
+  flex-wrap: wrap;
+}
+
+.ap-folder:has(> button) > div {
+  flex: 1 1 160px;
+}
+
+/* On a phone the button is always below the path, and starts where it starts. */
+@media (max-width: 420px) {
+  .ap-folder:has(> button) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 12px;
+  }
+
+  .ap-folder > button {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+.ap-page :is(.ap-folder, .ap-folder-actions) .link-button {
+  min-height: 44px;
+  padding-inline: 0;
+  font-size: 14px;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.ap-page .ap-change-folder:disabled,
+.ap-page .ap-folder-actions button:disabled {
+  background: none;
+  border-color: transparent;
+}
+
+/* Choosing another folder */
+
+.ap-editor {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  background: var(--soft);
+  border-radius: 8px;
+}
+
+.ap-editor .field-error {
+  font-size: 14px;
+}
+
+.ap-folder-label {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.ap-editor .folder-select {
+  font-size: 14px;
+}
+
+.ap-page .ap-editor select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 14px;
+  border-radius: 8px;
+}
+
+.ap-editor-actions,
+.ap-folder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.ap-page .ap-editor button {
+  min-height: 44px;
+  font-size: 14px;
+  border-radius: 8px;
+}
+
+.ap-page .ap-editor .primary {
+  font-weight: 600;
+}
+
+/* The box is gray already, so this is a darker gray. */
+.ap-page .ap-editor .primary:disabled {
+  background: var(--line);
+}
+
+/* The original folder, and the one that was picked */
+
+.ap-comparison {
+  overflow: hidden;
+  border: 1px solid var(--tint-edge);
+  border-radius: 8px;
+}
+
+.ap-comparison > div {
+  padding: 12px;
+}
+
+.ap-comparison > div:first-child :is(.ap-folder-path, strong) {
+  font-weight: 400;
+  color: var(--quiet);
+}
+
+.ap-comparison .ap-picked {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: var(--tint);
+  border-top: 1px solid var(--tint-edge);
+}
+
+.ap-picked > div {
+  min-width: 0;
+}
+
+.ap-picked .icon {
+  color: var(--accent);
+}
+
+.ap-facts {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.ap-facts .facts {
+  gap: 8px;
+  margin: 0;
+}
+
+.ap-facts dd {
+  min-width: 0;
+}
+
+/* Who asked and who decided */
+
+.ap-simulation {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.ap-timeline {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ap-timeline li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ap-timeline .icon {
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+/* The decision of the manager */
+
+.ap-footer {
+  display: grid;
+  flex: none;
+  gap: 12px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--line);
+}
+
+.ap-progress .waiting {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.ap-progress .field-error {
+  font-size: 14px;
+}
+
+.ap-progress .icon-spinner {
+  color: var(--accent);
+  animation: ap-turn 900ms linear infinite;
+}
+
+@keyframes ap-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Two buttons of the same width, unless a label needs more room. They are next to
+   each other when the panel is wide enough for both labels. */
+.ap-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px; /* 12px when they are below each other */
+}
+
+.ap-page .ap-actions button {
+  flex: 1 1 110px;
+  min-width: min-content;
+  max-width: 200px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 0;
+  border-radius: 8px;
+}
+
+/* "Approve with selected folder" */
+.ap-page .ap-actions .is-long {
+  flex: 0 1 auto;
+  max-width: none;
+}
+
+.ap-page .ap-reject:not(:disabled) {
+  color: var(--error);
+  background: var(--gray-button);
+}
+
+.ap-page .ap-reject:not(:disabled):hover {
+  background: var(--gray-button-dark);
+}
+
+.ap-page .ap-reject:not(:disabled):active {
+  background: color-mix(in srgb, var(--gray-button-dark) 50%, var(--box-line));
+}
+
+/* Reject is gray too, so a button that does not work is also paler. */
+.ap-page .ap-actions button:disabled {
+  opacity: 0.55;
+}
+
+/* The question before a decision looks like the other ones in the app. */
+.ap-page dialog {
+  font-size: 16px;
+}
+
+/* The document and its folders. Long names go on to the next line. */
+.ap-question {
+  display: grid;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+/* In a low window, the buttons can still be reached. */
+.ap-page .dialog-content {
+  overflow-y: auto;
+}
+
+.ap-page dialog button {
+  min-height: 44px;
+  font-size: 16px;
+  border-radius: 10px;
+}
+
+@media (min-width: 900px) {
+  .ap-page .dp-workspace {
+    grid-template-columns: minmax(280px, 38fr) minmax(0, 62fr);
+  }
+
+  /* In a low window the page scrolls, see below for a higher one. */
+  .ap-page .dp-list,
+  .ap-details {
+    max-height: 400px;
+  }
+}
+
+/* The page does not scroll, see DocumentsPage.css. The panels can be as high as
+   the space that is left. */
+@media (min-width: 900px) and (min-height: 541px) {
+  /* Fills the space that is left, with its content in the middle. */
+  .page.ap-page > .ap-empty {
+    flex: 1 0 auto;
+    justify-content: center;
+  }
+
+  .ap-page .dp-list,
+  .ap-details {
+    max-height: 100%;
+  }
+
+  /* Here the middle of the request scrolls, not the whole panel. */
+  .ap-page .dp-detail-panel {
+    grid-template-rows: minmax(0, 1fr);
+    align-items: start;
+    height: 100%;
+  }
+}
+
+/* Big enough for a finger. With 16px, an iPhone does not zoom in on a field. */
+@media (max-width: 899px), (pointer: coarse) {
+  .ap-page .ap-editor select {
+    font-size: 16px;
+  }
+}
+
+/* A small screen shows the list or one request. */
+@media (max-width: 899px) {
+  .ap-page.has-open .ap-tabs {
+    display: none;
+  }
+
+  .ap-tabs .switch button {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 600px) {
+  .ap-empty {
+    padding: 32px 16px;
+  }
+
+  .ap-header,
+  .ap-body,
+  .ap-footer {
+    padding: 16px;
+  }
+
+  .ap-actions {
+    column-gap: 16px;
+  }
+
+  .ap-page .ap-actions button {
+    max-width: none;
+  }
+
+  .ap-page .ap-actions .is-long {
+    flex-grow: 1;
+  }
+}

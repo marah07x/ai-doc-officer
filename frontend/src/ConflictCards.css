@@ -1,0 +1,204 @@
+/* When documents disagree: the heading above the answer, and below it one card
+   for each document. */
+
+.conflict-title,
+.conflict {
+  --conflict-warning: #b45309;
+  --conflict-text: #182230;
+  --conflict-second: #475569;
+  --conflict-muted: #64748b;
+  --conflict-card: #ffffff;
+  --conflict-border: #cbd5e1;
+  --conflict-divider: #e2e8f0;
+  --conflict-action: #861c3d;
+  --conflict-action-hover: #701733;
+  --conflict-advice: #fff7e6;
+  --conflict-advice-text: #92400e;
+}
+
+[data-theme='dark'] :is(.conflict-title, .conflict) {
+  --conflict-warning: #fbbf24;
+  --conflict-text: #f1f5f9;
+  --conflict-second: #cbd5e1;
+  --conflict-muted: #94a3b8;
+  --conflict-card: #1d1d21;
+  --conflict-border: #38383f;
+  --conflict-divider: #38383f;
+  --conflict-action: #e6a4b9;
+  --conflict-action-hover: #f1b8ca;
+  --conflict-advice: #352b1c;
+  --conflict-advice-text: #fcd38d;
+}
+
+.conflict-title {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--conflict-warning);
+}
+
+.conflict-title .icon {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.75px;
+}
+
+.conflict-title + .answer {
+  margin-top: 12px;
+}
+
+/* The cards look at the width of the chat, not of the window: the Sources panel
+   can be open next to it. */
+.conflict {
+  width: 100%;
+  container-type: inline-size;
+}
+
+.conflict.new {
+  animation: line-in 400ms ease-out;
+}
+
+.conflict ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+  margin-bottom: 16px;
+  padding: 0;
+  list-style: none;
+}
+
+@container (max-width: 479px) {
+  .conflict ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.conflict li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px;
+  overflow-wrap: anywhere;
+  background: var(--conflict-card);
+  border: 1px solid var(--conflict-border);
+  border-radius: 12px;
+}
+
+.conflict h3 {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--conflict-second);
+  text-wrap: wrap;
+}
+
+.conflict h3 .icon {
+  width: 18px;
+  height: 18px;
+  margin-top: 1.5px; /* in the middle of the first line */
+  stroke-width: 1.75px;
+  color: var(--conflict-muted);
+}
+
+.conflict-facts,
+.conflict-unit {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--conflict-muted);
+}
+
+.conflict-value {
+  margin-top: 4px;
+  font-size: 32px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: var(--conflict-text);
+}
+
+/* A date is longer than a number. */
+.conflict-value.is-date {
+  font-size: 24px;
+  line-height: 1.4;
+}
+
+.conflict-value.is-text {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.65;
+}
+
+/* A text in the other language starts at the same side as the rest. */
+.conflict :is(h3 bdi, .is-text) {
+  text-align: left;
+}
+
+.conflict[dir='rtl'] :is(h3 bdi, .is-text) {
+  text-align: right;
+}
+
+/* At the bottom of the card, so the buttons of one row are level. */
+.conflict-line {
+  flex: none;
+  height: 1px;
+  margin-top: auto;
+  margin-bottom: 4px;
+  background: var(--conflict-divider);
+}
+
+.conflict button {
+  justify-content: space-between;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 0;
+  font-size: 13px;
+  color: var(--conflict-action);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+}
+
+.conflict button:hover {
+  color: var(--conflict-action-hover);
+}
+
+.conflict button:hover span {
+  text-decoration: underline;
+}
+
+.conflict button:focus-visible {
+  outline-color: var(--conflict-action);
+}
+
+.conflict button .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.conflict[dir='rtl'] button .icon {
+  transform: scaleX(-1);
+}
+
+.conflict-advice {
+  padding: 12px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--conflict-advice-text);
+  background: var(--conflict-advice);
+  border-radius: 8px;
+}
+
+/* Big enough for a finger */
+@media (max-width: 600px), (pointer: coarse) {
+  .conflict button {
+    min-height: 44px;
+  }
+}

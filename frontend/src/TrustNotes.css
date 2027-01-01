@@ -1,0 +1,106 @@
+/* What people must know about an answer: the limits of its documents, that the AI
+   did not answer, or that nothing was found. Only on the Ask AI page. */
+
+.trust-caution {
+  --trust: #fff7e6;
+  --trust-title: #92400e;
+  --trust-text: #92400e;
+  --trust-icon: #b45309;
+}
+
+.trust-service {
+  --trust: #fcebec;
+  --trust-title: #b42318;
+  --trust-text: #b42318;
+  --trust-icon: #b42318;
+}
+
+.trust-neutral {
+  --trust: #e9edf1;
+  --trust-title: #334155;
+  --trust-text: #475569;
+  --trust-icon: #64748b;
+}
+
+[data-theme='dark'] .trust-caution {
+  --trust: #352b1c;
+  --trust-title: #fcd38d;
+  --trust-text: #fcd38d;
+  --trust-icon: #fbbf24;
+}
+
+[data-theme='dark'] .trust-service {
+  --trust: #3b2027;
+  --trust-title: #fca5a5;
+  --trust-text: #fca5a5;
+  --trust-icon: #fca5a5;
+}
+
+[data-theme='dark'] .trust-neutral {
+  --trust: #25252a;
+  --trust-title: #f1f5f9;
+  --trust-text: #cbd5e1;
+  --trust-icon: #94a3b8;
+}
+
+.trust,
+.trust li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.trust {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--trust-text);
+  overflow-wrap: anywhere;
+  background: var(--trust);
+  border-radius: 8px;
+}
+
+/* More limits: one below the other, in the same box */
+ul.trust {
+  flex-direction: column;
+  gap: 12px;
+  list-style: none;
+}
+
+.trust .icon {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  stroke-width: 1.75px;
+  color: var(--trust-icon);
+}
+
+.trust div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.trust h2 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--trust-title);
+}
+
+.trust:lang(ar) {
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.trust h2:lang(ar) {
+  font-size: 16px;
+}
+
+@media (max-width: 600px) {
+  .trust {
+    padding: 12px;
+  }
+}

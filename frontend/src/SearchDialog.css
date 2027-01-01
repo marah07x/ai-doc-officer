@@ -1,0 +1,269 @@
+/* The window that searches the old conversations.
+   It starts near the top, so it does not move while results come in. Only the
+   results scroll: the heading and the search field stay in view. */
+
+.search-dialog {
+  --search-top: 10vh;
+
+  width: min(600px, calc(100vw - 32px));
+  max-height: min(680px, calc(100dvh - var(--search-top) - 16px));
+  margin-top: var(--search-top);
+  border-radius: 12px;
+}
+
+.search-dialog .dialog-content {
+  /* 2px less, for the border */
+  max-height: min(678px, calc(100dvh - var(--search-top) - 18px));
+  padding: 0;
+  font-size: 14px;
+}
+
+.search-dialog .dialog-head {
+  flex: none;
+  margin-bottom: 0;
+  padding: 16px;
+}
+
+.search-dialog h2 {
+  font-size: 18px;
+}
+
+.search-dialog .icon-button {
+  width: 36px;
+  min-height: 36px;
+  border-radius: 8px;
+}
+
+.search-dialog button {
+  transition-duration: 160ms;
+}
+
+/* The field. The border is around the icon, the text and the button. */
+
+.search-box {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  height: 44px;
+  margin: 0 16px 16px;
+  padding-inline: 12px 4px;
+  color: var(--muted);
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  transition: border-color 160ms;
+}
+
+.search-box:focus-within {
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
+}
+
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0;
+  font-size: 14px;
+  background: none;
+  border: 0;
+  outline: 0;
+}
+
+.search-box .icon-button:focus-visible {
+  outline-offset: -2px;
+}
+
+[data-theme='dark'] .search-box:not(:focus-within) {
+  border-color: var(--control-line);
+}
+
+/* Below the field: the start, a message or the results */
+
+.search-results {
+  min-height: 0;
+  padding: 4px 8px 12px;
+  border-top: 1px solid #e2e8f0;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  scrollbar-color: var(--box-line) transparent;
+  scrollbar-width: thin;
+}
+
+[data-theme='dark'] .search-results {
+  border-color: var(--line);
+}
+
+.search-results:has(.search-start) {
+  padding: 0;
+}
+
+.search-start {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  padding: 20px;
+  text-align: center;
+}
+
+.search-start-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: #861c3d;
+  background: #f9edf1;
+  border-radius: 12px;
+}
+
+.search-start-icon .icon {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.75px;
+}
+
+[data-theme='dark'] .search-start-icon {
+  color: var(--accent);
+  background: var(--tint);
+}
+
+.search-message {
+  padding: 16px 8px;
+  text-align: center;
+}
+
+.search-dialog .search-start h3,
+.search-message strong {
+  display: block;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.search-start p,
+.search-message p {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.search-message .field-error {
+  justify-content: center;
+  font-size: 14px;
+  color: var(--error);
+}
+
+.search-count {
+  padding: 4px 8px 0;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.search-results section h3 {
+  margin: 12px 8px 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--quiet);
+}
+
+.search-results li + li {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.search-results li button {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 8px;
+  font-weight: 400;
+  color: var(--text);
+  text-align: start;
+  background: none;
+  border-color: transparent;
+  border-radius: 8px;
+}
+
+.search-results li button:is(:hover, :focus-visible) {
+  background: var(--tint);
+}
+
+.search-results li button:focus-visible {
+  outline-offset: -2px;
+}
+
+.search-results li .icon {
+  color: var(--muted);
+}
+
+.search-results li button:is(:hover, :focus-visible) .icon {
+  color: var(--accent);
+}
+
+.result-text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The date goes below a long title when there is little room. */
+.result-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  align-items: baseline;
+}
+
+.result-name {
+  flex: 1 1 160px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.result-date {
+  flex: none;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.result-snippet {
+  display: block;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+[data-theme='light'] .search-dialog .search-start h3 {
+  color: #182230;
+}
+
+[data-theme='light'] .search-start p {
+  color: #64748b;
+}
+
+/* Big enough for a finger. With 16px, an iPhone does not zoom in on a field. */
+@media (max-width: 899px), (pointer: coarse) {
+  .search-dialog .icon-button {
+    width: 44px;
+    min-height: 44px;
+  }
+
+  .search-box {
+    height: 46px; /* the button and the border */
+    padding-inline-end: 0;
+  }
+
+  .search-box input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
+
+/* A phone or a low window */
+@media (max-width: 600px), (max-height: 600px) {
+  .search-dialog {
+    --search-top: 16px;
+  }
+}

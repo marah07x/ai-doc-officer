@@ -1,0 +1,48 @@
+/* Inter for English and Noto Naskh Arabic for Arabic, saved in the project so they
+   work without internet. Licenses: see the two LICENSE files in this folder.
+   Arabic letters are 14% bigger, so they fit next to Inter.
+   unicode-range picks the font for each letter, also in mixed text. */
+
+@font-face {
+  font-family: 'Inter';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./inter-latin.woff2') format('woff2');
+  unicode-range: U+0, U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308, U+2009, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212;
+}
+
+@font-face {
+  font-family: 'Noto Naskh Arabic';
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 114%;
+  src: url('./noto-naskh-arabic-400.woff2') format('woff2');
+  unicode-range: U+60C, U+61B, U+61F, U+621-63A, U+640-656, U+660-671, U+6A1, U+6A4, U+6BA, U+FD3E-FD3F;
+}
+
+@font-face {
+  font-family: 'Noto Naskh Arabic';
+  font-weight: 500;
+  font-display: swap;
+  size-adjust: 114%;
+  src: url('./noto-naskh-arabic-500.woff2') format('woff2');
+  unicode-range: U+60C, U+61B, U+61F, U+621-63A, U+640-656, U+660-671, U+6A1, U+6A4, U+6BA, U+FD3E-FD3F;
+}
+
+@font-face {
+  font-family: 'Noto Naskh Arabic';
+  font-weight: 600;
+  font-display: swap;
+  size-adjust: 114%;
+  src: url('./noto-naskh-arabic-600.woff2') format('woff2');
+  unicode-range: U+60C, U+61B, U+61F, U+621-63A, U+640-656, U+660-671, U+6A1, U+6A4, U+6BA, U+FD3E-FD3F;
+}
+
+@font-face {
+  font-family: 'Noto Naskh Arabic';
+  font-weight: 700;
+  font-display: swap;
+  size-adjust: 114%;
+  src: url('./noto-naskh-arabic-700.woff2') format('woff2');
+  unicode-range: U+60C, U+61B, U+61F, U+621-63A, U+640-656, U+660-671, U+6A1, U+6A4, U+6BA, U+FD3E-FD3F;
+}
