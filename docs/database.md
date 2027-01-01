@@ -28,3 +28,8 @@ Run all the rollbacks you need before switching to older code, which lacks this 
 
 - Code from before departments filters by role only, so people will see more documents.
 - Undoing 001 loses department assignments, admin flags and sharing settings.
+
+## What the API returns
+- `GET /me`: id, username, role_id, role, is_admin, department.
+- `GET /documents?q=`: id, title, status, department, is_shared. `q` searches titles.
+- `department` is `{id, name_en, name_ar}`, or null.

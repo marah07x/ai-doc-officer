@@ -88,7 +88,7 @@ def test_users_cannot_change_their_own_department(client, login, db, world):
     client.post("/ask", json={"question": "x", "department_id": finance, "user_id": 1}, headers=headers)
     assert listed(client, headers) == {"Attendance"}
     assert client.get(f"/documents?department_id={finance}", headers=headers).json()[0]["title"] == "Attendance"
-    assert client.get("/me", headers=headers).json()["department"] == "Human Resources"
+    assert client.get("/me", headers=headers).json()["department"]["name_en"] == "Human Resources"
     with pytest.raises(psycopg.errors.InsufficientPrivilege):
         with database.get_connection() as conn:
             conn.execute("UPDATE users SET department_id = %s, is_admin = true", (finance,))

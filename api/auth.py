@@ -61,4 +61,9 @@ def current_user(creds: HTTPAuthorizationCredentials = Depends(bearer)):
 
 @router.get("/me")
 def me(user=Depends(current_user)):
-    return user
+    with get_connection() as conn:
+        role, department_id, name_en, name_ar = conn.execute(
+            "SELECT r.name, d.id, d.name, d.name_ar FROM users u JOIN roles r ON r.id = u.role_id "
+            "LEFT JOIN departments d ON d.id = u.department_id WHERE u.id = %s", (user["id"],)).fetchone()
+    department = {"id": department_id, "name_en": name_en, "name_ar": name_ar} if department_id else None
+    return {**user, "role": role, "department": department}
