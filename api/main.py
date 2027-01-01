@@ -30,3 +30,6 @@ def health_db():
     with get_connection() as conn:
         user = conn.execute("SELECT current_user").fetchone()[0]
     return {"database": "ok", "user": user}
+
+from admin import router as admin_router
+app.include_router(admin_router)
