@@ -22,6 +22,7 @@ from google.genai import types
 from sentence_transformers import SentenceTransformer
 
 from database import get_connection
+from conflicts import details
 from proof import unverified
 
 EMBEDDING_MODEL = "BAAI/bge-m3"     # 1024 numbers per chunk
@@ -108,10 +109,10 @@ def _nothing(question, warning=None):
     else:
         text = "لم أجد هذه المعلومة في الوثائق." if arabic else "I couldn't find this in the documents."
     return {"answer": text, "found": False, "citations": [], "conflict": False,
-            "other_versions": [], "unverified_figures": [], "warnings": [warning] if warning else []}
+            "other_versions": [], "unverified_figures": [], "conflict_details": None, "warnings": [warning] if warning else []}
 
 
-def _ask_llm(prompt, as_json=False):
+def _ask_llm(prompt, as_json=False, seconds=None, models=None):
     """Ask Gemini. If the first model fails, try the backup. Returns None if both fail."""
     key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not key:
@@ -119,10 +120,10 @@ def _ask_llm(prompt, as_json=False):
         return None
     config = {"response_mime_type": "application/json"} if as_json else None
     # milliseconds; JSON calls (follow-up, filing) read more text. One try per model.
-    options = types.HttpOptions(timeout=60_000 if as_json else 20_000,
+    options = types.HttpOptions(timeout=seconds * 1000 if seconds else 60_000 if as_json else 20_000,
                                 retry_options=types.HttpRetryOptions(attempts=1))
     with genai.Client(api_key=key, http_options=options) as client:
-        for name in LLM_MODELS:
+        for name in models or LLM_MODELS:
             try:
                 text = (client.models.generate_content(model=name, contents=prompt, config=config).text or "").strip()
                 return json.loads(text) if as_json else text
@@ -228,6 +229,10 @@ def _answer(question, user_id, meaning, rows):
                                 for u in used])
     if figures:
         warnings.append("unverified_figures")
+    # one more small call, only for a conflict; one model and a short wait, so it can't hold the answer for long
+    conflict_details = details(
+        question, text, [(n, u["document_id"], u["content"]) for n, u in zip(cited, used)],
+        lambda prompt: _ask_llm(prompt, as_json=True, seconds=15, models=LLM_MODELS[:1])) if conflict else None
     # said by the code, not left to the AI
     arabic = re.search(r"[\u0600-\u06FF]", question)
     statuses = {u["status"] for u in used}
@@ -249,6 +254,7 @@ def _answer(question, user_id, meaning, rows):
                       for n, u in zip(cited, used)],
         "conflict": conflict,
         "unverified_figures": figures,
+        "conflict_details": conflict_details,
         "other_versions": [{"document_id": i, "title": t, "status": s, "version": v, "date": str(d)} for i, t, s, v, d in others],
         "warnings": warnings,
         "source_ids": sorted({b["document_id"] for b in best}),  # history hides the reply if one is lost
